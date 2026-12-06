@@ -1,0 +1,291 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TickIT | Dashboard</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                Tick<span>IT</span>
+            </div>
+
+            <div class="sidebar-menu">
+                <p class="menu-label">MAIN MENU</p>
+
+                <a href="/Dashboard" class="nav-link active">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>My Tickets</span>
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Create Ticket</span>
+                </a>
+
+                <p class="menu-label account-label">ACCOUNT</p>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-person-circle"></i>
+                    <span>My Profile</span>
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="/Account/Login" class="nav-link logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+            <header class="topbar">
+
+                <div class="page-heading">
+                    <h2>Dashboard</h2>
+                    <p>Welcome back, User!</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <a href="#" class="create-ticket-btn">
+                        <i class="bi bi-plus-lg"></i>
+                        Create Ticket
+                    </a>
+
+                    <div class="user-profile">
+                        <div class="user-avatar">U</div>
+
+                        <div class="user-details">
+                            <span class="user-name">User</span>
+                            <small>Regular User</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- KPI CARDS -->
+            <section class="stats-grid">
+
+                <!-- Total Tickets -->
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Total Tickets</p>
+                        <h3>8</h3>
+                        <small>All submitted tickets</small>
+                    </div>
+
+                    <div class="stat-icon purple-icon">
+                        <i class="bi bi-folder2-open"></i>
+                    </div>
+                </div>
+
+                <!-- Open Tickets -->
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Open Tickets</p>
+                        <h3>2</h3>
+                        <small>Awaiting assistance</small>
+                    </div>
+
+                    <div class="stat-icon violet-icon">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+
+                <!-- In Progress -->
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>In Progress</p>
+                        <h3>3</h3>
+                        <small>Currently being handled</small>
+                    </div>
+
+                    <div class="stat-icon amber-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+
+                <!-- Resolved -->
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Resolved</p>
+                        <h3>3</h3>
+                        <small>Successfully completed</small>
+                    </div>
+
+                    <div class="stat-icon green-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- RECENT TICKETS -->
+            <section class="recent-tickets">
+
+                <div class="section-heading">
+                    <div>
+                        <h4>Recent Tickets</h4>
+                        <p>Overview of your latest support requests</p>
+                    </div>
+
+                    <a href="#" class="view-all">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+
+                <div class="table-responsive">
+                    <table class="table tickets-table">
+
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Date Submitted</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td class="ticket-id">#TK-104</td>
+                                <td class="ticket-subject">Internet Connection Issue</td>
+                                <td>Network</td>
+
+                                <td>
+                                    <span class="priority">
+                                        <span class="priority-dot high"></span>
+                                        High
+                                    </span>
+                                </td>
+
+                                <td>Dec 1, 2026</td>
+
+                                <td>
+                                    <span class="status-badge status-progress">
+                                        In Progress
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <a href="#" class="view-link">
+                                        View <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td class="ticket-id">#TK-103</td>
+                                <td class="ticket-subject">Printer Not Working</td>
+                                <td>Hardware</td>
+
+                                <td>
+                                    <span class="priority">
+                                        <span class="priority-dot medium"></span>
+                                        Medium
+                                    </span>
+                                </td>
+
+                                <td>Nov 29, 2026</td>
+
+                                <td>
+                                    <span class="status-badge status-resolved">
+                                        Resolved
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <a href="#" class="view-link">
+                                        View <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td class="ticket-id">#TK-102</td>
+                                <td class="ticket-subject">Unable to Access Account</td>
+                                <td>Software</td>
+
+                                <td>
+                                    <span class="priority">
+                                        <span class="priority-dot low"></span>
+                                        Low
+                                    </span>
+                                </td>
+
+                                <td>Nov 27, 2026</td>
+
+                                <td>
+                                    <span class="status-badge status-open">
+                                        Open
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <a href="#" class="view-link">
+                                        View <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 TickIT. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
