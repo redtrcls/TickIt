@@ -1,0 +1,375 @@
+﻿
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+/* MAIN LAYOUT */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 245px;
+    min-height: 100vh;
+    background: #2E1A5B;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 45px;
+    padding-left: 10px;
+}
+
+.brand-icon {
+    color: #D8C5FF;
+    font-size: 25px;
+}
+
+.menu-label,
+.account-label {
+    color: #A99BC5;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin: 0 0 12px 12px;
+}
+
+.account-label {
+    margin-top: 30px;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #D6CDE7;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+    .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background: #493278;
+        color: white;
+    }
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar .logout {
+    color: #D6CDE7;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 30px 38px;
+    min-width: 0;
+}
+
+/* HEADER */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+    .topbar h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .topbar p {
+        color: #898394;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+/* STATISTICS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 11px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(40, 25, 70, 0.08);
+    }
+
+.stat-info p {
+    color: #777184;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.stat-info h3 {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.stat-info small {
+    color: #A09AAA;
+    font-size: 10px;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.purple-icon {
+    background: #E9E1FA;
+    color: #6846A5;
+}
+
+.violet-icon {
+    background: #F0E8FA;
+    color: #8A55B5;
+}
+
+.amber-icon {
+    background: #FFF2DD;
+    color: #D69A36;
+}
+
+.green-icon {
+    background: #E4F4E9;
+    color: #39945D;
+}
+
+/* RECENT TICKETS */
+.recent-tickets {
+    background: white;
+    border-radius: 11px;
+    padding: 23px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+    .section-heading h4 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-heading p {
+        color: #898394;
+        font-size: 12px;
+        margin: 0;
+    }
+
+.view-all {
+    color: #6846A5;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .view-all:hover {
+        color: #2E1A5B;
+    }
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.tickets-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .tickets-table th {
+        color: #898394;
+        background: #FAF9FC;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: left;
+        padding: 13px 15px;
+        white-space: nowrap;
+    }
+
+    .tickets-table td {
+        padding: 0;
+        border-bottom: 1px solid #F0EDF4;
+    }
+
+.empty-state {
+    text-align: center;
+    padding: 55px 15px;
+}
+
+    .empty-state i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #F1ECFA;
+        color: #6846A5;
+        font-size: 23px;
+        margin-bottom: 13px;
+    }
+
+    .empty-state h5 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        color: #96909F;
+        font-size: 12px;
+        margin: 0;
+    }
+
+/* FOOTER */
+.dashboard-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+    .dashboard-footer p {
+        color: #A09AAA;
+        font-size: 11px;
+        margin: 0;
+    }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 190px;
+        padding: 22px 12px;
+    }
+
+    .main-content {
+        padding: 25px 20px;
+    }
+
+    .stats-grid {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .brand {
+        margin-bottom: 20px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recent-tickets {
+        padding: 16px;
+    }
+}
