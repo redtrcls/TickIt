@@ -1,10 +1,15 @@
+<<<<<<< HEAD
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+=======
+﻿using Microsoft.AspNetCore.Mvc;
+>>>>>>> 602263d45a9bebc7586e55c05f2dc55c135a2a4e
 
 namespace TickIT.Controllers
 {
     public class TicketsController : Controller
     {
+<<<<<<< HEAD
         // GET: TicketsController
         public ActionResult Index()
         {
@@ -81,3 +86,20 @@ namespace TickIT.Controllers
         }
     }
 }
+=======
+        public IActionResult Index()
+        {
+            return View("MyTickets");
+        }
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+        public IActionResult Details()
+        {
+            return View();
+        }
+    }
+}
+>>>>>>> 602263d45a9bebc7586e55c05f2dc55c135a2a4e

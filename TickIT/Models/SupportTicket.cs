@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿using System.ComponentModel.DataAnnotations;
 
 namespace TickIT.Models
@@ -5,6 +6,12 @@ namespace TickIT.Models
     public class SupportTicket
     {
         [Key]
+=======
+﻿namespace TickIT.Models
+{
+    public class SupportTicket
+    {
+>>>>>>> 602263d45a9bebc7586e55c05f2dc55c135a2a4e
         public int TicketID { get; set; }
         public int RequesterID { get; set; }
         public int CategoryID { get; set; }
