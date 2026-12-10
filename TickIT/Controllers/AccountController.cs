@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace TickIT.Controllers
 {
@@ -11,6 +10,12 @@ namespace TickIT.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult Register()
+        [HttpGet]
+        public IActionResult Register()
+        [HttpGet]
+        public IActionResult Register()
         [HttpGet]
         public IActionResult Register()
         {

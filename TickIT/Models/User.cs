@@ -1,7 +1,17 @@
+<<<<<<< HEAD
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TickIT.Models
+{
+    public class User
+    {
+        [Key]
+=======
 ﻿namespace TickIT.Models
 {
     public class User
     {
+>>>>>>> 602263d45a9bebc7586e55c05f2dc55c135a2a4e
         public int UserID { get; set; }
 
         public string FirstName { get; set; } = "";
