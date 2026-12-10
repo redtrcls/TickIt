@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "View your submitted tickets and request new support.";
+    ViewData["Active"] = "Dashboard";
+}
+
+<!-- STATISTICS -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Tickets</p>
+            <h3>—</h3>
+            <small>All tickets you have submitted</small>
+        </div>
+        <div class="stat-icon purple-icon">
+            <i class="bi bi-ticket-perforated"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Open</p>
+            <h3>—</h3>
+            <small>Waiting to be handled</small>
+        </div>
+        <div class="stat-icon violet-icon">
+            <i class="bi bi-exclamation-circle"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>In Progress</p>
+            <h3>—</h3>
+            <small>Currently being handled</small>
+        </div>
+        <div class="stat-icon amber-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Resolved</p>
+            <h3>—</h3>
+            <small>Successfully resolved tickets</small>
+        </div>
+        <div class="stat-icon green-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+    </div>
+
+</section>
+
+<!-- MY TICKETS -->
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h4>My Submitted Tickets</h4>
+            <p>Support tickets you have submitted.</p>
+        </div>
+
+        <a asp-controller="Requester" asp-action="SubmitTicket" class="btn-action">
+            <i class="bi bi-plus-lg"></i>
+            Submit New Ticket
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="tickets-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date Submitted</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h3>No tickets yet</h3>
+                            <p>Tickets you submit will appear here.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>

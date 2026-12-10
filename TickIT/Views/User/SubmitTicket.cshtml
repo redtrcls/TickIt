@@ -1,0 +1,69 @@
+﻿@{
+    ViewData["Title"] = "Submit Ticket";
+    ViewData["Subtitle"] = "Describe your issue and our IT team will take it from there.";
+    ViewData["Active"] = "SubmitTicket";
+}
+
+<section class="panel form-panel">
+
+    <div class="section-heading">
+        <div>
+            <h4>New Support Ticket</h4>
+            <p>Fields marked with <span class="required">*</span> are required.</p>
+        </div>
+    </div>
+
+    <form asp-controller="Requester" asp-action="SubmitTicket" method="post" class="ticket-form">
+
+        <div class="form-group full">
+            <label for="subject">Subject <span class="required">*</span></label>
+            <input type="text" id="subject" name="subject" maxlength="200"
+                   placeholder="Short summary of the issue" required />
+        </div>
+
+        <div class="form-group">
+            <label for="categoryId">Category <span class="required">*</span></label>
+            <select id="categoryId" name="categoryId" required>
+                <option value="" selected disabled>Select a category</option>
+                <!-- TODO: fill from the TicketCategories table (only IsActive = true) -->
+                <option value="1">Hardware</option>
+                <option value="2">Software</option>
+                <option value="3">Network</option>
+                <option value="4">Account Access</option>
+                <option value="5">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="priority">Priority Level <span class="required">*</span></label>
+            <select id="priority" name="priority" required>
+                <option value="" selected disabled>Select priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select>
+        </div>
+
+        <div class="form-group full">
+            <label for="description">Description <span class="required">*</span></label>
+            <textarea id="description" name="description" rows="7"
+                      placeholder="What happened? What were you doing when it happened? Include any error messages."
+                      required></textarea>
+        </div>
+
+        <div class="form-note full">
+            <i class="bi bi-info-circle"></i>
+            <p>Your ticket starts as <strong>Open</strong> and is assigned to a technician. You can follow every update from your dashboard.</p>
+        </div>
+
+        <div class="form-actions full">
+            <button type="submit" class="btn-action">
+                <i class="bi bi-send"></i>
+                Submit Ticket
+            </button>
+            <a asp-controller="Requester" asp-action="Dashboard" class="btn-cancel">Cancel</a>
+        </div>
+
+    </form>
+
+</section>
