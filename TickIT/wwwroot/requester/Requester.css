@@ -1,7 +1,224 @@
 ﻿/* =========================================================
    TickIT - requester pages
-   (sidebar, header and footer come from technician-layout.css)
+   (includes the shared sidebar / header / footer layout)
    ========================================================= */
+
+/* ---------- GENERAL ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.sidebar-menu {
+    flex: 1;
+}
+
+.menu-label {
+    margin: 0 12px 12px;
+    color: #B9A9D7;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+    .menu-label.account-label {
+        margin-top: 35px;
+    }
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 7px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #D7CDE8;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+    .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background: #6846A5;
+        color: #FFFFFF;
+    }
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+/* ---------- MAIN CONTENT / HEADER ---------- */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 38px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+}
+
+.page-heading h1 {
+    margin-bottom: 6px;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #858092;
+    font-size: 14px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.user-avatar {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    font-weight: 700;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.user-role {
+    color: #858092;
+    font-size: 12px;
+}
+
+/* ---------- FOOTER ---------- */
+.app-footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #9691A1;
+    font-size: 12px;
+}
+
+/* ---------- LAYOUT RESPONSIVE ---------- */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 190px;
+        padding: 22px 12px;
+    }
+
+    .main-content {
+        padding: 25px 20px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .brand {
+        margin-bottom: 25px;
+    }
+
+    .sidebar-menu {
+        flex: none;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .main-content {
+        padding: 22px 15px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
 
 /* ---------- STATISTICS ---------- */
 .stats-grid {
@@ -140,6 +357,73 @@
         background: #F0E8FA;
         color: #2E1A5B;
     }
+
+/* ---------- SUBMIT TICKET MODAL ---------- */
+.submit-ticket-modal .modal-content {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 16px 45px rgba(35, 25, 60, 0.2);
+}
+
+.submit-ticket-modal .modal-header {
+    padding: 24px 28px 18px;
+    border-bottom: 1px solid #F0EDF4;
+}
+
+.submit-ticket-modal .modal-title {
+    color: #29233A;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.submit-ticket-modal .modal-subtitle {
+    margin: 5px 0 0;
+    color: #898394;
+    font-size: 13px;
+}
+
+.submit-ticket-modal .modal-body {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 25px;
+    padding: 25px 28px 8px;
+}
+
+.submit-ticket-modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 28px 24px;
+    border-top: 1px solid #F0EDF4;
+}
+
+.submit-ticket-modal .ticket-form {
+    gap: 20px 25px;
+}
+
+.submit-ticket-modal .btn-cancel {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+@media (max-width: 576px) {
+    .submit-ticket-modal .modal-header,
+    .submit-ticket-modal .modal-body,
+    .submit-ticket-modal .modal-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .submit-ticket-modal .ticket-form {
+        grid-template-columns: 1fr;
+    }
+
+    .submit-ticket-modal .modal-body {
+        grid-template-columns: 1fr;
+    }
+}
 
 .back-link {
     display: inline-flex;
@@ -505,5 +789,119 @@
 
     .ticket-heading {
         flex-direction: column;
+    }
+}
+
+/* ---------- MY PROFILE ---------- */
+.profile-content {
+    max-width: 950px;
+}
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.profile-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.profile-heading h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.profile-heading p {
+    color: #898394;
+    font-size: 12px;
+    margin: 0;
+}
+
+.profile-card {
+    background: #FFFFFF;
+    border-radius: 11px;
+    padding: 26px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #F0EDF4;
+}
+
+    .card-heading h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F0E8FA;
+    color: #6846A5;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.account-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding: 16px;
+    background: #FAF9FC;
+    border-radius: 8px;
+}
+
+    .account-information div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #777184;
+        font-size: 12px;
+    }
+
+    .account-information i {
+        color: #6846A5;
+        font-size: 16px;
+    }
+
+    .account-information strong {
+        color: #6846A5;
+        font-size: 12px;
+    }
+
+@media (max-width: 768px) {
+    .profile-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .profile-card {
+        padding: 17px;
+    }
+
+    .card-heading {
+        gap: 10px;
     }
 }

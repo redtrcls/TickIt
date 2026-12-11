@@ -5,9 +5,9 @@ namespace TickIT.Controllers
 {
     public class RequesterController : Controller
     {
-        public IActionResult Dashboard() => View();
+        public IActionResult Dashboard() => View("~/Views/User/UserDashboard.cshtml");
 
-        public IActionResult SubmitTicket() => View();
+        public IActionResult SubmitTicket() => View("~/Views/User/SubmitTicket.cshtml");
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -18,6 +18,8 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Dashboard));
         }
 
-        public IActionResult TicketDetails(int id) => View();
+        public IActionResult TicketDetails(int id) => View("~/Views/User/TicketDetails.cshtml");
+
+        public IActionResult Profile() => View("~/Views/User/UserProfile.cshtml");
     }
 }

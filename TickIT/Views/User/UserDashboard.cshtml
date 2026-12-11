@@ -1,4 +1,5 @@
 ﻿@{
+    Layout = "~/Views/User/RequesterLayout.cshtml";
     ViewData["Title"] = "Dashboard";
     ViewData["Subtitle"] = "View your submitted tickets and request new support.";
     ViewData["Active"] = "Dashboard";
@@ -53,6 +54,72 @@
 
 </section>
 
+<div class="modal fade submit-ticket-modal" id="submitTicketModal" tabindex="-1"
+     aria-labelledby="submitTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="submitTicketModalLabel">New Support Ticket</h2>
+                    <p class="modal-subtitle">Describe your issue and our IT team will take it from there.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-controller="Requester" asp-action="SubmitTicket" method="post" class="ticket-form">
+                <div class="modal-body">
+                    <div class="form-group full">
+                        <label for="modalSubject">Subject <span class="required">*</span></label>
+                        <input type="text" id="modalSubject" name="subject" maxlength="200"
+                               placeholder="Short summary of the issue" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modalCategoryId">Category <span class="required">*</span></label>
+                        <select id="modalCategoryId" name="categoryId" required>
+                            <option value="" selected disabled>Select a category</option>
+                            <option value="1">Hardware</option>
+                            <option value="2">Software</option>
+                            <option value="3">Network</option>
+                            <option value="4">Account Access</option>
+                            <option value="5">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modalPriority">Priority Level <span class="required">*</span></label>
+                        <select id="modalPriority" name="priority" required>
+                            <option value="" selected disabled>Select priority</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="modalDescription">Description <span class="required">*</span></label>
+                        <textarea id="modalDescription" name="description" rows="6"
+                                  placeholder="What happened? Include any error messages." required></textarea>
+                    </div>
+
+                    <div class="form-note full">
+                        <i class="bi bi-info-circle"></i>
+                        <p>Your ticket starts as <strong>Open</strong> and is assigned to a technician.</p>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-action">
+                        <i class="bi bi-send"></i>
+                        Submit Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- MY TICKETS -->
 <section class="panel">
 
@@ -62,10 +129,10 @@
             <p>Support tickets you have submitted.</p>
         </div>
 
-        <a asp-controller="Requester" asp-action="SubmitTicket" class="btn-action">
+        <button type="button" class="btn-action" data-bs-toggle="modal" data-bs-target="#submitTicketModal">
             <i class="bi bi-plus-lg"></i>
             Submit New Ticket
-        </a>
+        </button>
     </div>
 
     <div class="table-responsive">
