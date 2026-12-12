@@ -76,20 +76,9 @@
                     <span class="welcome-label">WELCOME BACK</span>
                     <h2>Sign in to TickIT</h2>
                     <p>Enter your account details to continue.</p>
-                    @if (ViewBag.Error != null)
-                    {
-                        <p class="error-message">@ViewBag.Error</p>
-                    }
-
-                    @if (TempData["Success"] != null)
-                    {
-                        <p class="success-message">@TempData["Success"]</p>
-                    }
                 </div>
 
                 <form method="post" action="/Account/Login">
-
-                    @Html.AntiForgeryToken()
 
                     <div class="form-group">
                         <label for="email">Email or Username</label>

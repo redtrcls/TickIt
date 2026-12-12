@@ -210,10 +210,6 @@ namespace TickIT.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
                     b.Property<string>("Department")
                         .IsRequired()
                         .HasColumnType("longtext");
