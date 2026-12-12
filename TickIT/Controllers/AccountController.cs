@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using TickIT.Data;
 using TickIT.Models;
+using System.Text.RegularExpressions;
 
 namespace TickIT.Controllers
 {
@@ -137,12 +138,20 @@ namespace TickIT.Controllers
 
             if (Password.Length < 8)
             {
+                PreserveRegisterForm(
+                    FirstName,LastName , Email, Username, PhoneNumber, Address
+                );
+
                 ViewBag.Error = "Password must contain at least 8 characters.";
                 return View();
             }
 
             if (Password != ConfirmPassword)
             {
+                PreserveRegisterForm(
+                    FirstName, LastName, Email, Username, PhoneNumber, Address
+                );
+
                 ViewBag.Error = "Passwords do not match.";
                 return View();
             }
@@ -176,9 +185,38 @@ namespace TickIT.Controllers
             }
 
 
-            if (string.IsNullOrWhiteSpace(FirstName) || string.IsNullOrWhiteSpace(LastName))
+            if (string.IsNullOrWhiteSpace(FirstName))
             {
-                ViewBag.Error = "Please enter your full name.";
+                ViewBag.Error = "Please enter your first name.";
+                return View();
+            }
+
+            if (string.IsNullOrWhiteSpace(LastName))
+            {
+                ViewBag.Error = "Please enter your last name.";
+                return View();
+            }
+
+            string namePattern = @"^\p{L}+([ '\-]\p{L}+)*$";
+
+            if (!Regex.IsMatch(FirstName.Trim(), namePattern) ||
+                !Regex.IsMatch(LastName.Trim(), namePattern))
+            {
+                PreserveRegisterForm(
+                    FirstName, LastName, Email, Username, PhoneNumber, Address
+                );
+
+                ViewBag.Error = "First and last name must not contain numbers or special characters.";
+                return View();
+            }
+
+            if (!Regex.IsMatch(PhoneNumber.Trim(), @"^[0-9]{10,11}$"))
+            {
+                PreserveRegisterForm(
+                    FirstName, LastName, Email, Username, PhoneNumber, Address
+                );
+
+                ViewBag.Error = "Phone number must contain only digits and be 10 to 11 digits long.";
                 return View();
             }
 
@@ -223,6 +261,22 @@ namespace TickIT.Controllers
         public IActionResult Profile()
         {
             return View();
+        }
+
+        private void PreserveRegisterForm(
+            string firstName,
+            string lastName,
+            string email,
+            string username,
+            string phoneNumber,
+            string address)
+        {
+            ViewData["FirstName"] = firstName;
+            ViewData["LastName"] = lastName;
+            ViewData["Email"] = email;
+            ViewData["Username"] = username;
+            ViewData["PhoneNumber"] = phoneNumber;
+            ViewData["Address"] = address;
         }
     }
 }
