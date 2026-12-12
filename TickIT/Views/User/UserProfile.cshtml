@@ -1,0 +1,81 @@
+﻿@model User
+
+@{
+    Layout = "~/Views/User/RequesterLayout.cshtml";
+    ViewData["Title"] = "My Profile";
+    ViewData["Subtitle"] = "View your account information.";
+    ViewData["Active"] = "Profile";
+}
+
+<!-- PROFILE CONTENT -->
+<section class="profile-content">
+
+    <div class="profile-heading">
+        <div class="profile-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div>
+            <h4>Requester Profile</h4>
+            <p>Your personal and account information.</p>
+        </div>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="card-heading">
+            <h5>Personal Information</h5>
+            <span class="role-badge">
+                <i class="bi bi-shield-check"></i>
+                Requester
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Full Name</label>
+                <div class="detail-value">
+                    <i class="bi bi-person"></i>
+                    <span>@Model.FirstName @Model.LastName</span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <label>Email Address</label>
+                <div class="detail-value">
+                    <i class="bi bi-envelope"></i>
+                    <span>@Model.Email</span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <label>Contact Number</label>
+                <div class="detail-value">
+                    <i class="bi bi-telephone"></i>
+                    <span>@Model.ContactNumber</span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <label>Department</label>
+                <div class="detail-value">
+                    <i class="bi bi-building"></i>
+                    <span>@Model.Department</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="account-information">
+            <div>
+                <i class="bi bi-info-circle"></i>
+                <span>Account Role</span>
+            </div>
+
+            <strong>Requester</strong>
+        </div>
+
+    </div>
+
+</section>

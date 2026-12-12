@@ -1,4 +1,7 @@
-﻿@{
+﻿@model IReadOnlyList<SupportTicket>
+
+@{
+    var tickets = Model ?? Array.Empty<SupportTicket>();
     Layout = null;
 }
 
@@ -20,7 +23,9 @@
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="brand">
-                <span class="brand-icon"><i class="bi bi-headset"></i></span>
+                <div class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
                 <span>TickIT</span>
             </div>
 
@@ -33,18 +38,18 @@
                 </a>
 
                 <a href="/Technician/AssignedTickets" class="nav-link">
-                    <i class="bi bi-ticket-perforated"></i>
+                    <i class="bi bi-ticket-detailed"></i>
                     <span>Assigned Tickets</span>
                 </a>
 
                 <a href="/Technician/Availability" class="nav-link">
-                    <i class="bi bi-calendar-check"></i>
+                    <i class="bi bi-clock"></i>
                     <span>My Availability</span>
                 </a>
 
                 <p class="account-label">ACCOUNT</p>
 
-                <a href="/Account/Profile" class="nav-link">
+                <a href="/Technician/Profile" class="nav-link">
                     <i class="bi bi-person"></i>
                     <span>My Profile</span>
                 </a>
@@ -63,7 +68,7 @@
 
             <header class="topbar">
                 <div>
-                    <h2>Dashboard</h2>
+                    <h1>Dashboard</h1>
                     <p>Welcome back, Technician!</p>
                 </div>
 
@@ -82,7 +87,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Assigned Tickets</p>
-                        <h3>—</h3>
+                        <h3>@tickets.Count</h3>
                         <small>Total tickets assigned to you</small>
                     </div>
                     <div class="stat-icon purple-icon">
@@ -93,7 +98,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Open Tickets</p>
-                        <h3>—</h3>
+                        <h3>@tickets.Count(ticket => ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))</h3>
                         <small>Waiting to be handled</small>
                     </div>
                     <div class="stat-icon violet-icon">
@@ -104,7 +109,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>In Progress</p>
-                        <h3>—</h3>
+                        <h3>@tickets.Count(ticket => ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))</h3>
                         <small>Currently being handled</small>
                     </div>
                     <div class="stat-icon amber-icon">
@@ -115,7 +120,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Resolved</p>
-                        <h3>—</h3>
+                        <h3>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))</h3>
                         <small>Successfully resolved tickets</small>
                     </div>
                     <div class="stat-icon green-icon">
@@ -152,15 +157,31 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td colspan="5">
-                                    <div class="empty-state">
-                                        <i class="bi bi-inbox"></i>
-                                        <h5>No assigned tickets yet</h5>
-                                        <p>Tickets assigned to you will appear here.</p>
-                                    </div>
-                                </td>
-                            </tr>
+                            @if (tickets.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <i class="bi bi-inbox"></i>
+                                            <h5>No assigned tickets yet</h5>
+                                            <p>Tickets assigned to you will appear here.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var ticket in tickets.Take(5))
+                                {
+                                    <tr>
+                                        <td>#@ticket.TicketID</td>
+                                        <td>@ticket.Subject</td>
+                                        <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
+                                        <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
+                                        <td><a href="/Technician/TicketDetails/@ticket.TicketID">View</a></td>
+                                    </tr>
+                                }
+                            }
                         </tbody>
                     </table>
                 </div>

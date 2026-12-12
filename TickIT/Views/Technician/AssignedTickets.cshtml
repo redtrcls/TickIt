@@ -1,4 +1,7 @@
-﻿@{
+﻿@model IReadOnlyList<SupportTicket>
+
+@{
+    var tickets = Model ?? Array.Empty<SupportTicket>();
     Layout = null;
     ViewData["Title"] = "Assigned Tickets";
 }
@@ -46,7 +49,7 @@
 
                 <p class="menu-label account-label">ACCOUNT</p>
 
-                <a href="/Account/Profile" class="nav-link">
+                <a href="/Technician/Profile" class="nav-link">
                     <i class="bi bi-person"></i>
                     <span>My Profile</span>
                 </a>
@@ -68,11 +71,11 @@
                     <p>View and manage the support tickets assigned to you.</p>
                 </div>
 
-                <div class="user-profile">
-                    <div class="user-avatar">T</div>
-                    <div class="user-details">
-                        <span class="user-name">User Name</span>
-                        <span class="user-role">Technician</span>
+                <div class="profile">
+                    <div class="avatar">T</div>
+                    <div class="profile-name">
+                        <strong>Technician</strong>
+                        <span>IT Support</span>
                     </div>
                 </div>
             </header>
@@ -100,17 +103,34 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td colspan="6">
-                                    <div class="empty-state">
-                                        <div class="empty-icon">
-                                            <i class="bi bi-inbox"></i>
+                            @if (tickets.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <div class="empty-icon">
+                                                <i class="bi bi-inbox"></i>
+                                            </div>
+                                            <h3>No assigned tickets yet</h3>
+                                            <p>Tickets assigned to you will appear here.</p>
                                         </div>
-                                        <h3>No assigned tickets yet</h3>
-                                        <p>Tickets assigned to you will appear here.</p>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var ticket in tickets)
+                                {
+                                    <tr>
+                                        <td>#@ticket.TicketID</td>
+                                        <td>@ticket.Subject</td>
+                                        <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
+                                        <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
+                                        <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
+                                        <td><a href="/Technician/TicketDetails/@ticket.TicketID">View</a></td>
+                                    </tr>
+                                }
+                            }
                         </tbody>
                     </table>
                 </div>
