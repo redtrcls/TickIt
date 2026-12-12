@@ -1,0 +1,63 @@
+﻿@{
+    var currentPage = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="admin-sidebar">
+
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="bi bi-headset"></i>
+        </div>
+        <span>TickIT</span>
+    </div>
+
+    <div class="sidebar-menu">
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="/Admin/Dashboard"
+           class="nav-link @(currentPage == "Dashboard" ? "active" : "")">
+            <i class="bi bi-grid"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/Admin/Employees"
+           class="nav-link @(currentPage == "Employees" || currentPage == "AddEmployee" ? "active" : "")">
+            <i class="bi bi-people"></i>
+            <span>Manage Employees</span>
+        </a>
+
+        <a href="/Admin/Technicians"
+           class="nav-link @(currentPage == "Technicians" || currentPage == "AddTechnician" ? "active" : "")">
+            <i class="bi bi-person-gear"></i>
+            <span>Manage Technicians</span>
+        </a>
+
+        <a href="/Admin/Tickets"
+           class="nav-link @(currentPage == "Tickets" ? "active" : "")">
+            <i class="bi bi-ticket-perforated"></i>
+            <span>All Tickets</span>
+        </a>
+
+        <a href="/Admin/Categories"
+           class="nav-link @(currentPage == "Categories" ? "active" : "")">
+            <i class="bi bi-tags"></i>
+            <span>Ticket Categories</span>
+        </a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <p class="menu-label">ACCOUNT</p>
+
+        <a href="/Admin/Profile"
+           class="nav-link @(currentPage == "Profile" ? "active" : "")">
+            <i class="bi bi-person-circle"></i>
+            <span>My Profile</span>
+        </a>
+
+        <a href="/Account/Login" class="nav-link logout-link">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+</aside>
