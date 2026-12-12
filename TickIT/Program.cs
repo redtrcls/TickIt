@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
+using TickIT.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
