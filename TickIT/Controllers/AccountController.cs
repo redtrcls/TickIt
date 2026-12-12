@@ -113,7 +113,8 @@ namespace TickIT.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(
-            string FullName,
+            string FirstName,
+            string LastName,
             string Email,
             string Username,
             string PhoneNumber,
@@ -121,7 +122,8 @@ namespace TickIT.Controllers
             string Password,
             string ConfirmPassword)
         {
-            if (string.IsNullOrWhiteSpace(FullName) ||
+            if (string.IsNullOrWhiteSpace(FirstName) ||
+                string.IsNullOrWhiteSpace(LastName) ||
                 string.IsNullOrWhiteSpace(Email) ||
                 string.IsNullOrWhiteSpace(Username) ||
                 string.IsNullOrWhiteSpace(PhoneNumber) ||
@@ -173,10 +175,8 @@ namespace TickIT.Controllers
                 return View();
             }
 
-            string[] nameParts = FullName.Trim()
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            if (nameParts.Length == 0)
+            if (string.IsNullOrWhiteSpace(FirstName) || string.IsNullOrWhiteSpace(LastName))
             {
                 ViewBag.Error = "Please enter your full name.";
                 return View();
@@ -184,11 +184,8 @@ namespace TickIT.Controllers
 
             var user = new User
             {
-                FirstName = nameParts[0],
-                LastName = nameParts.Length > 1
-                    ? string.Join(" ", nameParts.Skip(1))
-                    : "",
-
+                FirstName = FirstName.Trim(),
+                LastName = LastName.Trim(),
                 Username = normalizedUsername,
                 Email = normalizedEmail,
                 ContactNumber = PhoneNumber.Trim(),
