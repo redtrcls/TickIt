@@ -5,7 +5,6 @@ using TickIT.Data;
 using TickIT.Models;
 using TickIT.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
