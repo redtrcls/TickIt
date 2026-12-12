@@ -1,0 +1,476 @@
+﻿
+/* GENERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #29213B;
+    background: linear-gradient(135deg, #38216B, #241443, #160D2B);
+}
+
+/* MAIN LAYOUT */
+.account-container {
+    width: 100%;
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    align-items: center;
+    gap: 65px;
+    animation: fadeSlide 0.5s ease both;
+}
+
+/* ANIMATION */
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* BRAND SECTION */
+.brand-section {
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 25px;
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.brand-content {
+    width: 100%;
+    max-width: 390px;
+}
+
+/* LOGO */
+.logo-icon {
+    display: block;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    color: #FFFFFF;
+}
+
+    .logo-icon svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+.brand-content h1 {
+    font-size: 39px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.brand-tagline {
+    margin-top: 7px;
+    color: #D8C9F2;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
+.brand-divider {
+    width: 48px;
+    height: 3px;
+    margin: 25px auto;
+    background: #B69AE9;
+    border-radius: 5px;
+}
+
+.brand-heading {
+    margin-bottom: 12px;
+    font-size: 30px;
+    line-height: 1.3;
+    font-weight: 600;
+}
+
+.brand-description {
+    max-width: 320px;
+    margin: 0 auto;
+    color: #D8D0E8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.brand-footer {
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    color: #B9A9D4;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* FORM SECTION */
+.form-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ACCOUNT CARD */
+.account-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+}
+
+/* BACK LINK */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 23px;
+    color: #6846A5;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+    .back-link svg {
+        flex-shrink: 0;
+    }
+
+    .back-link:hover {
+        color: #38216B;
+    }
+
+/* ACCOUNT TABS */
+.account-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 4px;
+    margin-bottom: 25px;
+    background: #F2EFF7;
+    border-radius: 8px;
+}
+
+.account-tab {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    border-radius: 6px;
+    color: #817B8C;
+    background: transparent;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+    .account-tab:hover {
+        color: #38216B;
+    }
+
+    .account-tab.active {
+        color: #38216B;
+        background: #FFFFFF;
+        box-shadow: 0 2px 7px rgba(36, 23, 65, 0.10);
+    }
+
+/* FORM CONTENT */
+.account-form {
+    animation: formFade 0.25s ease;
+}
+
+@keyframes formFade {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADINGS */
+.welcome-text {
+    margin-bottom: 23px;
+}
+
+.welcome-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #38216B;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.welcome-text h2 {
+    margin-top: 5px;
+    color: #817B8C;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.welcome-text p {
+    margin-top: 8px;
+    color: #817B8C;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* FORM FIELDS */
+.form-group {
+    margin-bottom: 16px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        color: #40384D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid #DDD7E8;
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: #29213B;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .form-group input::placeholder {
+            color: #AAA4B4;
+        }
+
+        .form-group input:focus {
+            border-color: #6846A5;
+            box-shadow: 0 0 0 3px rgba(104, 70, 165, 0.10);
+        }
+
+/* REGISTER FIELDS */
+.register-fields .name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.register-fields .form-group {
+    margin-bottom: 9px;
+}
+
+    .register-fields .form-group input {
+        height: 36px;
+    }
+
+/* BUTTONS */
+.login-button,
+.register-button {
+    width: 100%;
+    height: 43px;
+    border: none;
+    border-radius: 7px;
+    background: #38216B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+    .login-button:hover,
+    .register-button:hover {
+        background: #6846A5;
+    }
+
+    .login-button span,
+    .register-button span {
+        margin-left: 7px;
+    }
+
+/* FOOTER */
+.account-footer {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid #EEEAF3;
+    color: #A19AAA;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* MESSAGES */
+.error-message,
+.success-message {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 12px !important;
+    margin-top: 12px;
+}
+
+.error-message {
+    color: #DC3545 !important;
+    background: #FFF0F0;
+}
+
+.success-message {
+    color: #198754 !important;
+    background: #E9F7EF;
+}
+
+/* SHORT DESKTOP SCREENS */
+@media (max-height: 750px) and (min-width: 901px) {
+    body {
+        align-items: flex-start;
+    }
+
+    .account-container {
+        margin: auto;
+    }
+
+    .brand-section {
+        min-height: 400px;
+    }
+
+    .account-card {
+        padding: 23px 28px;
+    }
+
+    .account-tabs {
+        margin-bottom: 18px;
+    }
+
+    .welcome-text {
+        margin-bottom: 15px;
+    }
+
+    .register-fields .form-group {
+        margin-bottom: 7px;
+    }
+
+        .register-fields .form-group input {
+            height: 34px;
+        }
+
+    .account-footer {
+        margin-top: 14px;
+        padding-top: 10px;
+    }
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+    body {
+        padding: 25px;
+        align-items: flex-start;
+    }
+
+    .account-container {
+        max-width: 550px;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        margin: auto;
+    }
+
+    .brand-section {
+        min-height: 0;
+        padding: 10px;
+    }
+
+    .brand-content {
+        max-width: 450px;
+    }
+
+    .logo-icon {
+        width: 45px;
+        height: 45px;
+    }
+
+    .brand-content h1 {
+        font-size: 30px;
+    }
+
+    .brand-divider {
+        margin: 15px auto;
+    }
+
+    .brand-heading {
+        font-size: 24px;
+    }
+
+    .brand-description {
+        font-size: 12px;
+    }
+
+    .brand-footer {
+        display: none;
+    }
+
+    .form-section {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    body {
+        padding: 18px 14px;
+    }
+
+    .account-card {
+        padding: 23px 19px;
+    }
+
+    .brand-heading {
+        font-size: 21px;
+    }
+
+    .register-fields .name-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .welcome-label {
+        font-size: 21px;
+    }
+}
+
+/* REDUCE ANIMATION */
+@media (prefers-reduced-motion: reduce) {
+    .account-container,
+    .account-form {
+        animation: none;
+    }
+}

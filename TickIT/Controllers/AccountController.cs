@@ -242,8 +242,6 @@ namespace TickIT.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Account created successfully! You can now log in.";
-
             return RedirectToAction(nameof(Login));
         }
 
