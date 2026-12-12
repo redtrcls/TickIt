@@ -7,6 +7,8 @@ using TickIT.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<InMemoryTicketStore>();
+builder.Services.AddSingleton<InMemoryUserStore>();
 
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");

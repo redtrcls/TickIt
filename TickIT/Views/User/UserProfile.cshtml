@@ -1,4 +1,6 @@
-﻿@{
+﻿@model User
+
+@{
     Layout = "~/Views/User/RequesterLayout.cshtml";
     ViewData["Title"] = "My Profile";
     ViewData["Subtitle"] = "View your account information.";
@@ -35,7 +37,7 @@
                 <label>Full Name</label>
                 <div class="detail-value">
                     <i class="bi bi-person"></i>
-                    <span>—</span>
+                    <span>@Model.FirstName @Model.LastName</span>
                 </div>
             </div>
 
@@ -43,7 +45,7 @@
                 <label>Email Address</label>
                 <div class="detail-value">
                     <i class="bi bi-envelope"></i>
-                    <span>—</span>
+                    <span>@Model.Email</span>
                 </div>
             </div>
 
@@ -51,7 +53,7 @@
                 <label>Contact Number</label>
                 <div class="detail-value">
                     <i class="bi bi-telephone"></i>
-                    <span>—</span>
+                    <span>@Model.ContactNumber</span>
                 </div>
             </div>
 
@@ -59,7 +61,7 @@
                 <label>Department</label>
                 <div class="detail-value">
                     <i class="bi bi-building"></i>
-                    <span>—</span>
+                    <span>@Model.Department</span>
                 </div>
             </div>
 

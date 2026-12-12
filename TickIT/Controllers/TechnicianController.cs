@@ -15,7 +15,8 @@ namespace TickIT.Controllers
         // GET: TechnicianController
         public ActionResult Dashboard()
         {
-            return View("TechnicianDashboard");
+            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
+            return View("TechnicianDashboard", tickets);
         }
 
         // GET: TechnicianController/Details/5
@@ -89,7 +90,8 @@ namespace TickIT.Controllers
 
         public IActionResult AssignedTickets()
         {
-            return View();
+            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
+            return View(tickets);
         }
 
         public IActionResult Availability()
@@ -97,14 +99,24 @@ namespace TickIT.Controllers
             return View();
         }
 
-        public IActionResult TicketDetails()
+        public IActionResult TicketDetails(int id)
         {
-            return View();
+            var ticket = _ticketStore.GetTicketForTechnician(DemoTechnicianId, id);
+            return ticket is null ? NotFound() : View(ticket);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateTicketStatus(int id, string status)
+        {
+            _ticketStore.UpdateStatus(DemoTechnicianId, id, status);
+            return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
         public IActionResult Profile()
         {
-            return View("TechnicianProfile");
+            var technician = _userStore.GetTechnician(DemoTechnicianId);
+            return View("TechnicianProfile", technician);
         }
     }
 }
