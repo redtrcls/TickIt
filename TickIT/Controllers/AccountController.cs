@@ -1,21 +1,23 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TickIT.Data;
 
 namespace TickIT.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly TickITDbContext _context;
+
+        public AccountController(TickITDbContext context)
+        {
+            _context = context;
+        }
+
         [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
-        [HttpGet]
-        public IActionResult Register()
-        [HttpGet]
-        public IActionResult Register()
-        [HttpGet]
-        public IActionResult Register()
         [HttpGet]
         public IActionResult Register()
         {
@@ -27,3 +29,4 @@ namespace TickIT.Controllers
         }
     }
 }
+
