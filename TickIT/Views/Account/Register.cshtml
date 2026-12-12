@@ -76,9 +76,14 @@
                     <span class="welcome-label">GET STARTED</span>
                     <h2>Create an Account</h2>
                     <p>Fill in your details to join TickIT.</p>
+                    @if (ViewBag.Error != null)
+                    {
+                        <p class="error-message">@ViewBag.Error</p>
+                    }
                 </div>
 
                 <form method="post" action="/Account/Register">
+                    @Html.AntiForgeryToken()
 
                     <div class="form-group">
                         <label for="fullName">Full Name</label>

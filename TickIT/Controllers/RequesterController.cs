@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TickIT.Controllers
 {
+    [Authorize]
     public class RequesterController : Controller
     {
         public IActionResult Dashboard() => View("~/Views/User/UserDashboard.cshtml");

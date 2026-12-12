@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using TickIT.Data;
 
 namespace TickIT.Controllers
@@ -12,14 +12,10 @@ namespace TickIT.Controllers
             _context = context;
         }
 
-        public IActionResult Dashboard()
+        // GET: TechnicianController
+        public ActionResult Dashboard()
         {
             return View("TechnicianDashboard");
-        }
-
-        public IActionResult AssignedTickets()
-        {
-            return View();
         }
 
         // GET: TechnicianController/Details/5
@@ -89,6 +85,26 @@ namespace TickIT.Controllers
             {
                 return View();
             }
+        }
+
+        public IActionResult AssignedTickets()
+        {
+            return View();
+        }
+
+        public IActionResult Availability()
+        {
+            return View();
+        }
+
+        public IActionResult TicketDetails()
+        {
+            return View();
+        }
+
+        public IActionResult Profile()
+        {
+            return View("TechnicianProfile");
         }
     }
 }
