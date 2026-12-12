@@ -1,4 +1,5 @@
-﻿@{
+﻿@model TickIT.Models.SupportTicket
+@{
     Layout = null;
 }
 
@@ -88,60 +89,46 @@
                         <p>Please provide the details of the issue you are experiencing.</p>
                     </div>
 
-                    <form id="ticketForm">
+                    <form asp-controller="Tickets" asp-action="Create" method="post" id="ticketForm" novalidate>
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                         <div class="mb-3">
-                            <label for="subject" class="form-label">Issue Title</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="subject"
-                                name="subject"
-                                placeholder="Enter a short title for your issue"
-                                maxlength="100"
-                                required>
+                            <label asp-for="Subject" class="form-label">Issue Title</label>
+                            <input asp-for="Subject" class="form-control"
+                                   placeholder="Enter a short title for your issue"
+                                   maxlength="100" />
+                            <span asp-validation-for="Subject" class="text-danger"></span>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="category" class="form-label">Category</label>
-                                <select class="form-select" id="category" name="category" required>
-                                    <option value="" selected disabled>Select a category</option>
-                                    <option value="Hardware">Hardware</option>
-                                    <option value="Software">Software</option>
-                                    <option value="Network">Network</option>
-                                    <option value="Account Access">Account Access</option>
-                                    <option value="Other">Other</option>
+                                <label asp-for="CategoryID" class="form-label">Category</label>
+                                <select asp-for="CategoryID" asp-items="(IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Categories" class="form-select">
+                                    <option value="">Select a category</option>
                                 </select>
+                                <span asp-validation-for="CategoryID" class="text-danger"></span>
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label for="priority" class="form-label">Priority</label>
-                                <select class="form-select" id="priority" name="priority" required>
-                                    <option value="" selected disabled>Select priority</option>
+                                <label asp-for="Priority" class="form-label">Priority</label>
+                                <select asp-for="Priority" class="form-select">
+                                    <option value="">Select priority</option>
                                     <option value="Low">Low</option>
                                     <option value="Medium">Medium</option>
                                     <option value="High">High</option>
                                 </select>
+                                <span asp-validation-for="Priority" class="text-danger"></span>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea
-                                class="form-control"
-                                id="description"
-                                name="description"
-                                rows="5"
-                                maxlength="1000"
-                                placeholder="Describe your issue and include any important details..."
-                                required></textarea>
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="5"
+                                      maxlength="1000"
+                                      placeholder="Describe your issue and include any important details..."></textarea>
                             <div class="form-text">Maximum of 1000 characters.</div>
-                        </div>
-
-                        <div id="demoMessage" class="demo-message" style="display: none;">
-                            <i class="bi bi-info-circle"></i>
-                            Demo only: Your ticket form is complete. No information has been saved.
+                            <span asp-validation-for="Description" class="text-danger"></span>
                         </div>
 
                         <div class="form-actions">
@@ -160,22 +147,6 @@
         </main>
     </div>
 
-    <script>
-        const ticketForm = document.getElementById("ticketForm");
-        const demoMessage = document.getElementById("demoMessage");
-
-        ticketForm.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            if (!ticketForm.checkValidity()) {
-                ticketForm.reportValidity();
-                return;
-            }
-
-            demoMessage.style.display = "block";
-            ticketForm.reset();
-        });
-    </script>
 
 </body>
 </html>

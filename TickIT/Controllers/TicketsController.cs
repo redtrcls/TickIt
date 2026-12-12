@@ -1,21 +1,30 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
+using TickIT.Models;
 
 namespace TickIT.Controllers
 {
     public class TicketsController : Controller
     {
         private readonly TickITDbContext _context;
+        private static readonly string[] ValidPriorities = { "Low", "Medium", "High" };
 
         public TicketsController(TickITDbContext context)
         {
             _context = context;
         }
         // GET: TicketsController
-        public ActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View("MyTickets");
+            var tickets = await _context.SupportTickets
+                .Include(t => t.Category)
+                .Where(t => t.RequesterID == GetCurrentUserId())
+                .OrderByDescending(t => t.DateSubmitted)
+                .ToListAsync();
+
+            return View("MyTickets", tickets);
         }
 
         // GET: TicketsController/Details/5
@@ -24,25 +33,86 @@ namespace TickIT.Controllers
             return View();
         }
 
-        // GET: TicketsController/Create
-        public ActionResult Create()
+        // GET: Tickets/Create
+        [HttpGet]
+        public async Task<IActionResult> Create()
         {
-            return View();
+            await LoadCategories();
+            return View(new SupportTicket());
         }
 
-        // POST: TicketsController/Create
+        // POST: Tickets/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public async Task<IActionResult> Create(
+            [Bind("Subject,CategoryID,Priority,Description")] SupportTicket ticket)
         {
-            try
+            // Navigation properties are non-nullable on the model but never posted by the form.
+            ModelState.Remove(nameof(SupportTicket.Requester));
+            ModelState.Remove(nameof(SupportTicket.Category));
+
+            ticket.Subject = (ticket.Subject ?? "").Trim();
+            ticket.Description = ticket.Description?.Trim();
+
+            if (ticket.Subject.Length == 0)
+                ModelState.AddModelError(nameof(ticket.Subject), "Please enter an issue title.");
+            else if (ticket.Subject.Length > 100)
+                ModelState.AddModelError(nameof(ticket.Subject), "Title must be 100 characters or fewer.");
+
+            if (string.IsNullOrEmpty(ticket.Description))
+                ModelState.AddModelError(nameof(ticket.Description), "Please describe the issue.");
+            else if (ticket.Description.Length > 1000)
+                ModelState.AddModelError(nameof(ticket.Description), "Description must be 1000 characters or fewer.");
+
+            ModelState.Remove(nameof(ticket.CategoryID));
+            if (!await _context.TicketCategories.AnyAsync(c => c.CategoryID == ticket.CategoryID && c.IsActive))
+                ModelState.AddModelError(nameof(ticket.CategoryID), "Please select a valid category.");
+
+            ModelState.Remove(nameof(ticket.Priority));
+            if (string.IsNullOrEmpty(ticket.Priority))
+                ModelState.AddModelError(nameof(ticket.Priority), "Please select a priority.");
+            else if (!ValidPriorities.Contains(ticket.Priority))
+                ModelState.AddModelError(nameof(ticket.Priority), "Invalid priority.");
+
+            if (!ModelState.IsValid)
             {
-                return RedirectToAction(nameof(Index));
+                await LoadCategories();
+                return View(ticket);
             }
-            catch
+
+            ticket.RequesterID = GetCurrentUserId();
+            ticket.Status = "open";
+            ticket.DateSubmitted = DateTime.Now;
+            ticket.StatusHistory.Add(new TicketStatusHistory
             {
-                return View();
-            }
+                ChangedBy = ticket.RequesterID,
+                OldStatus = null,
+                NewStatus = "open",
+                DateChanged = DateTime.Now
+            });
+
+            _context.SupportTickets.Add(ticket);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Ticket #{ticket.TicketID} was submitted.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task LoadCategories()
+        {
+            var categories = await _context.TicketCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            ViewBag.Categories = new SelectList(categories, "CategoryID", "CategoryName");
+        }
+
+        // TEMPORARY: replace with the logged-in user once login exists
+        // (e.g. read the ID from User.Claims or Session).
+        private int GetCurrentUserId()
+        {
+            return 1; // must match an existing row in your Users table
         }
 
         // GET: TicketsController/Edit/5
@@ -86,7 +156,6 @@ namespace TickIT.Controllers
                 return View();
             }
         }
-        
     }
-
 }
+        

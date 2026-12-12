@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using TickIT.Data;
 
 namespace TickIT.Controllers
@@ -23,6 +24,7 @@ namespace TickIT.Controllers
         {
             return View();
         }
+
         public IActionResult Profile()
         {
             return View();

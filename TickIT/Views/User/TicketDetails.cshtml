@@ -1,0 +1,93 @@
+﻿@{
+    Layout = "~/Views/User/RequesterLayout.cshtml";
+    ViewData["Title"] = "Ticket Details";
+    ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
+    ViewData["Active"] = "Dashboard";
+}
+
+<a asp-controller="Requester" asp-action="Dashboard" class="back-link">
+    <i class="bi bi-arrow-left"></i>
+    Back to Dashboard
+</a>
+
+<!-- TICKET OVERVIEW -->
+<section class="panel">
+
+    <div class="ticket-heading">
+        <div>
+            <span class="ticket-ref">Ticket #—</span>
+            <h2>Ticket subject</h2>
+        </div>
+        <span class="badge-status status-open">Open</span>
+    </div>
+
+    <div class="details-grid">
+
+        <div class="detail-item">
+            <label>Category</label>
+            <div class="detail-value"><i class="bi bi-tag"></i><span>—</span></div>
+        </div>
+
+        <div class="detail-item">
+            <label>Priority</label>
+            <div class="detail-value"><i class="bi bi-flag"></i><span>—</span></div>
+        </div>
+
+        <div class="detail-item">
+            <label>Current Status</label>
+            <div class="detail-value"><i class="bi bi-activity"></i><span>—</span></div>
+        </div>
+
+        <div class="detail-item">
+            <label>Assigned Technician</label>
+            <div class="detail-value"><i class="bi bi-person-gear"></i><span>Not yet assigned</span></div>
+        </div>
+
+        <div class="detail-item">
+            <label>Date Submitted</label>
+            <div class="detail-value"><i class="bi bi-calendar-event"></i><span>—</span></div>
+        </div>
+
+        <div class="detail-item">
+            <label>Last Updated</label>
+            <div class="detail-value"><i class="bi bi-clock-history"></i><span>—</span></div>
+        </div>
+
+    </div>
+
+    <div class="description-block">
+        <label>Issue Description</label>
+        <p>The description you submitted will appear here.</p>
+    </div>
+
+    <div class="tracker">
+        <p class="tracker-label">Ticket progress</p>
+        <ol class="tracker-steps">
+            <li class="current"><span class="t-dot"></span><span class="t-name">Open</span></li>
+            <li><span class="t-dot"></span><span class="t-name">In Progress</span></li>
+            <li><span class="t-dot"></span><span class="t-name">Resolved</span></li>
+            <li><span class="t-dot"></span><span class="t-name">Closed</span></li>
+        </ol>
+    </div>
+
+</section>
+
+<!-- TICKET UPDATES -->
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h4>Ticket Updates</h4>
+            <p>Notes and status changes from the IT team.</p>
+        </div>
+    </div>
+
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-chat-left-text"></i>
+        </div>
+        <h3>No updates yet</h3>
+        <p>Updates from your technician will appear here.</p>
+    </div>
+
+</section>

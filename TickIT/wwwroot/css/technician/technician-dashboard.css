@@ -21,26 +21,33 @@ body {
 .sidebar {
     width: 245px;
     min-height: 100vh;
-    background: #2E1A5B;
-    color: white;
-    padding: 25px 18px;
+    padding: 28px 18px;
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
     font-size: 23px;
     font-weight: 700;
-    margin-bottom: 45px;
-    padding-left: 10px;
 }
 
 .brand-icon {
-    color: #D8C5FF;
-    font-size: 25px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
 }
 
 .menu-label,
@@ -53,7 +60,7 @@ body {
 }
 
 .account-label {
-    margin-top: 30px;
+    margin-top: 35px;
 }
 
 .sidebar .nav-link {
@@ -80,7 +87,10 @@ body {
     }
 
 .sidebar-bottom {
-    margin-top: auto;
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
 }
 
 .sidebar .logout {
@@ -102,8 +112,8 @@ body {
     margin-bottom: 30px;
 }
 
-    .topbar h2 {
-        font-size: 25px;
+    .topbar h1 {
+        font-size: 27px;
         font-weight: 700;
         margin-bottom: 5px;
     }

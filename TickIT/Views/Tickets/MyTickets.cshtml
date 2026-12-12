@@ -1,4 +1,5 @@
-﻿@{
+﻿@model IEnumerable<TickIT.Models.SupportTicket>
+@{
     Layout = null;
 }
 
@@ -86,7 +87,7 @@
                     </div>
                     <div>
                         <p>Total Tickets</p>
-                        <h2>—</h2>
+                        <h2>@(Model.Count())</h2>
                     </div>
                 </div>
 
@@ -96,7 +97,7 @@
                     </div>
                     <div>
                         <p>Open Tickets</p>
-                        <h2>—</h2>
+                        <h2>@(Model.Count(t => t.Status == "open"))</h2>
                     </div>
                 </div>
 
@@ -106,7 +107,7 @@
                     </div>
                     <div>
                         <p>In Progress</p>
-                        <h2>—</h2>
+                        <h2>@(Model.Count(t => t.Status == "in progress"))</h2>
                     </div>
                 </div>
 
@@ -116,7 +117,7 @@
                     </div>
                     <div>
                         <p>Resolved</p>
-                        <h2>—</h2>
+                        <h2>@(Model.Count(t => t.Status == "resolved" || t.Status == "closed"))</h2>
                     </div>
                 </div>
 
@@ -132,19 +133,50 @@
                     </div>
                 </div>
 
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <i class="bi bi-ticket-perforated"></i>
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success" id="successMessage">@TempData["Success"]</div>
+                }
+
+                @if (!Model.Any())
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+
+                        <h3>No tickets yet</h3>
+                        <p>You haven't submitted any support requests.</p>
+
+                        <a href="/Tickets/Create" class="create-button">
+                            <i class="bi bi-plus-lg"></i>
+                            Create Your First Ticket
+                        </a>
                     </div>
-
-                    <h3>No tickets yet</h3>
-                    <p>You haven't submitted any support requests.</p>
-
-                    <a href="/Tickets/Create" class="create-button">
-                        <i class="bi bi-plus-lg"></i>
-                        Create Your First Ticket
-                    </a>
-                </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle" id="ticketsTable">
+                            <thead>
+                                <tr><th>#</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model)
+                                {
+                                    <tr data-ticket-id="@t.TicketID">
+                                        <td>@t.TicketID</td>
+                                        <td>@t.Subject</td>
+                                        <td>@t.Category.CategoryName</td>
+                                        <td>@t.Priority</td>
+                                        <td>@t.Status</td>
+                                        <td>@t.DateSubmitted.ToString("MMM d, yyyy h:mm tt")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
 
             </section>
 
