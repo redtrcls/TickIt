@@ -1,4 +1,7 @@
-﻿@{
+﻿@model IReadOnlyList<SupportTicket>
+
+@{
+    var tickets = Model ?? Array.Empty<SupportTicket>();
     Layout = null;
 }
 
@@ -70,12 +73,26 @@
                             </thead>
 
                             <tbody>
-                                <tr>
-                                    <td colspan="8" class="empty-table">
-                                        <i class="bi bi-ticket-perforated"></i>
-                                        <p>No support tickets available.</p>
-                                    </td>
-                                </tr>
+                                @if (tickets.Count == 0)
+                                {
+                                    <tr><td colspan="8" class="empty-table"><i class="bi bi-ticket-perforated"></i><p>No support tickets available.</p></td></tr>
+                                }
+                                else
+                                {
+                                    foreach (var ticket in tickets)
+                                    {
+                                        <tr>
+                                            <td>#@ticket.TicketID</td>
+                                            <td>@ticket.Subject</td>
+                                            <td>@ticket.Requester.FirstName @ticket.Requester.LastName</td>
+                                            <td>@ticket.Category.CategoryName</td>
+                                            <td>@ticket.Priority</td>
+                                            <td>@(ticket.AssignedTechnician?.User is null ? "Unassigned" : $"{ticket.AssignedTechnician.User.FirstName} {ticket.AssignedTechnician.User.LastName}")</td>
+                                            <td>@ticket.Status</td>
+                                            <td><a href="#viewTicketModal">View</a></td>
+                                        </tr>
+                                    }
+                                }
                             </tbody>
                         </table>
                     </div>

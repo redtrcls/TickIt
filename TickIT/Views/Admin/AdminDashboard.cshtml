@@ -1,4 +1,7 @@
-﻿@{
+﻿@model IReadOnlyList<SupportTicket>
+
+@{
+    var tickets = Model ?? Array.Empty<SupportTicket>();
     Layout = null;
 }
 
@@ -28,7 +31,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Total Tickets</p>
-                        <h2>—</h2>
+                        <h2>@tickets.Count</h2>
                     </div>
                     <div class="stat-icon">
                         <i class="bi bi-ticket-perforated"></i>
@@ -38,7 +41,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Open Tickets</p>
-                        <h2>—</h2>
+                        <h2>@tickets.Count(ticket => ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))</h2>
                     </div>
                     <div class="stat-icon">
                         <i class="bi bi-folder2-open"></i>
@@ -48,7 +51,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>In Progress</p>
-                        <h2>—</h2>
+                        <h2>@tickets.Count(ticket => ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))</h2>
                     </div>
                     <div class="stat-icon">
                         <i class="bi bi-arrow-repeat"></i>
@@ -58,7 +61,7 @@
                 <div class="stat-card">
                     <div class="stat-info">
                         <p>Resolved Tickets</p>
-                        <h2>—</h2>
+                        <h2>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))</h2>
                     </div>
                     <div class="stat-icon">
                         <i class="bi bi-check-circle"></i>
@@ -83,7 +86,7 @@
                             <span class="status-dot open"></span>
                             <span>Open</span>
                         </div>
-                        <strong>—</strong>
+                        <strong>@tickets.Count(ticket => ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))</strong>
                     </div>
 
                     <div class="status-item">
@@ -91,7 +94,7 @@
                             <span class="status-dot progress"></span>
                             <span>In Progress</span>
                         </div>
-                        <strong>—</strong>
+                        <strong>@tickets.Count(ticket => ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))</strong>
                     </div>
 
                     <div class="status-item">
@@ -99,7 +102,7 @@
                             <span class="status-dot resolved"></span>
                             <span>Resolved</span>
                         </div>
-                        <strong>—</strong>
+                        <strong>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))</strong>
                     </div>
 
                     <div class="status-item">
@@ -107,7 +110,7 @@
                             <span class="status-dot closed"></span>
                             <span>Closed</span>
                         </div>
-                        <strong>—</strong>
+                        <strong>@tickets.Count(ticket => ticket.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase))</strong>
                     </div>
 
                 </div>
@@ -142,12 +145,24 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td colspan="6" class="empty-table">
-                                    <i class="bi bi-inbox"></i>
-                                    <span>No recent tickets available.</span>
-                                </td>
-                            </tr>
+                            @if (tickets.Count == 0)
+                            {
+                                <tr><td colspan="6" class="empty-table"><i class="bi bi-inbox"></i><span>No recent tickets available.</span></td></tr>
+                            }
+                            else
+                            {
+                                foreach (var ticket in tickets.Take(5))
+                                {
+                                    <tr>
+                                        <td>#@ticket.TicketID</td>
+                                        <td>@ticket.Subject</td>
+                                        <td>@ticket.Category.CategoryName</td>
+                                        <td>@ticket.Priority</td>
+                                        <td>@ticket.Status</td>
+                                        <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
+                                    </tr>
+                                }
+                            }
                         </tbody>
                     </table>
                 </div>
