@@ -1,7 +1,10 @@
-﻿namespace TickIT.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TickIT.Models
 {
     public class TicketStatusHistory
     {
+        [Key]
         public int HistoryID { get; set; }
         public int TicketID { get; set; }
         public int ChangedBy { get; set; }

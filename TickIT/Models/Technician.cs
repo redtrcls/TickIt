@@ -1,7 +1,10 @@
-﻿namespace TickIT.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TickIT.Models
 {
     public class Technician
     {
+        [Key]
         public int TechnicianID { get; set; }
         public int UserID { get; set; }
         public string? Specialization { get; set; }

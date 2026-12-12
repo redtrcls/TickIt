@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using TickIT.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TickIT.Controllers
 {
+    [Authorize]
     public class RequesterController : Controller
     {
         private const int DemoRequesterId = 1;

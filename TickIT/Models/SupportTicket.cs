@@ -1,7 +1,10 @@
-﻿namespace TickIT.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TickIT.Models
 {
     public class SupportTicket
     {
+        [Key]
         public int TicketID { get; set; }
         public int RequesterID { get; set; }
         public int CategoryID { get; set; }

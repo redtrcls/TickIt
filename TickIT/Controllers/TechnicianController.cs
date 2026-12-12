@@ -1,24 +1,91 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TickIT.Services;
+using TickIT.Data;
 
 namespace TickIT.Controllers
 {
     public class TechnicianController : Controller
     {
-        private const int DemoTechnicianId = 1;
-        private readonly InMemoryTicketStore _ticketStore;
-        private readonly InMemoryUserStore _userStore;
+        private readonly TickITDbContext _context;
 
-        public TechnicianController(InMemoryTicketStore ticketStore, InMemoryUserStore userStore)
+        public TechnicianController(TickITDbContext context)
         {
-            _ticketStore = ticketStore;
-            _userStore = userStore;
+            _context = context;
         }
 
-        public IActionResult Dashboard()
+        // GET: TechnicianController
+        public ActionResult Dashboard()
         {
             var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
             return View("TechnicianDashboard", tickets);
+        }
+
+        // GET: TechnicianController/Details/5
+        public ActionResult Details(int id)
+        {
+            return View();
+        }
+
+        // GET: TechnicianController/Create
+        public ActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: TechnicianController/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(IFormCollection collection)
+        {
+            try
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: TechnicianController/Edit/5
+        public ActionResult Edit(int id)
+        {
+            return View();
+        }
+
+        // POST: TechnicianController/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Edit(int id, IFormCollection collection)
+        {
+            try
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: TechnicianController/Delete/5
+        public ActionResult Delete(int id)
+        {
+            return View();
+        }
+
+        // POST: TechnicianController/Delete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Delete(int id, IFormCollection collection)
+        {
+            try
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                return View();
+            }
         }
 
         public IActionResult AssignedTickets()
