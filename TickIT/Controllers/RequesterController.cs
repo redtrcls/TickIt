@@ -1,20 +1,23 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using TickIT.Data;
+using TickIT.Services;
 
 namespace TickIT.Controllers
 {
     [Authorize]
     public class RequesterController : Controller
     {
+        private readonly TickITDbContext _context;
         private const int DemoRequesterId = 1;
         private readonly InMemoryTicketStore _ticketStore;
         private readonly InMemoryUserStore _userStore;
 
-        public RequesterController(InMemoryTicketStore ticketStore, InMemoryUserStore userStore)
+        public RequesterController(InMemoryTicketStore ticketStore, InMemoryUserStore userStore, TickITDbContext context)
         {
             _ticketStore = ticketStore;
             _userStore = userStore;
+            _context = context;
         }
 
         public IActionResult Dashboard()
