@@ -1,7 +1,4 @@
-﻿@model IReadOnlyList<SupportTicket>
-
-@{
-    var tickets = Model ?? Array.Empty<SupportTicket>();
+﻿@{
     Layout = "~/Views/User/RequesterLayout.cshtml";
     ViewData["Title"] = "Dashboard";
     ViewData["Subtitle"] = "View your submitted tickets and request new support.";
@@ -14,7 +11,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Total Tickets</p>
-            <h3>@tickets.Count</h3>
+            <h3>—</h3>
             <small>All tickets you have submitted</small>
         </div>
         <div class="stat-icon purple-icon">
@@ -25,7 +22,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Open</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>—</h3>
             <small>Waiting to be handled</small>
         </div>
         <div class="stat-icon violet-icon">
@@ -36,7 +33,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>In Progress</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>—</h3>
             <small>Currently being handled</small>
         </div>
         <div class="stat-icon amber-icon">
@@ -47,7 +44,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Resolved</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>—</h3>
             <small>Successfully resolved tickets</small>
         </div>
         <div class="stat-icon green-icon">
@@ -153,35 +150,17 @@
             </thead>
 
             <tbody>
-                @if (tickets.Count == 0)
-                {
-                    <tr>
-                        <td colspan="7">
-                            <div class="empty-state">
-                                <div class="empty-icon">
-                                    <i class="bi bi-inbox"></i>
-                                </div>
-                                <h3>No tickets yet</h3>
-                                <p>Tickets you submit will appear here.</p>
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="bi bi-inbox"></i>
                             </div>
-                        </td>
-                    </tr>
-                }
-                else
-                {
-                    foreach (var ticket in tickets)
-                    {
-                        <tr>
-                            <td>#@ticket.TicketID</td>
-                            <td>@ticket.Subject</td>
-                            <td>@ticket.Category.CategoryName</td>
-                            <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
-                            <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
-                            <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
-                            <td><a asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@ticket.TicketID">View</a></td>
-                        </tr>
-                    }
-                }
+                            <h3>No tickets yet</h3>
+                            <p>Tickets you submit will appear here.</p>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>

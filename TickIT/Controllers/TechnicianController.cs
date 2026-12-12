@@ -1,30 +1,21 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TickIT.Data;
-using TickIT.Services;
 
 namespace TickIT.Controllers
 {
     public class TechnicianController : Controller
     {
         private readonly TickITDbContext _context;
-        private const int DemoRequesterId = 1;
-        private readonly InMemoryTicketStore _ticketStore;
-        private readonly InMemoryUserStore _userStore;
 
-        public TechnicianController(InMemoryTicketStore ticketStore, InMemoryUserStore userStore, TickITDbContext context)
+        public TechnicianController(TickITDbContext context)
         {
-            _ticketStore = ticketStore;
-            _userStore = userStore;
             _context = context;
         }
-
-        private const int DemoTechnicianId = 1;
 
         // GET: TechnicianController
         public ActionResult Dashboard()
         {
-            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
-            return View("TechnicianDashboard", tickets);
+            return View("TechnicianDashboard");
         }
 
         // GET: TechnicianController/Details/5
@@ -98,8 +89,7 @@ namespace TickIT.Controllers
 
         public IActionResult AssignedTickets()
         {
-            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
-            return View(tickets);
+            return View();
         }
 
         public IActionResult Availability()
@@ -107,24 +97,14 @@ namespace TickIT.Controllers
             return View();
         }
 
-        public IActionResult TicketDetails(int id)
+        public IActionResult TicketDetails()
         {
-            var ticket = _ticketStore.GetTicketForTechnician(DemoTechnicianId, id);
-            return ticket is null ? NotFound() : View(ticket);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult UpdateTicketStatus(int id, string status)
-        {
-            _ticketStore.UpdateStatus(DemoTechnicianId, id, status);
-            return RedirectToAction(nameof(TicketDetails), new { id });
+            return View();
         }
 
         public IActionResult Profile()
         {
-            var technician = _userStore.GetTechnician(DemoTechnicianId);
-            return View("TechnicianProfile", technician);
+            return View("TechnicianProfile");
         }
     }
 }
