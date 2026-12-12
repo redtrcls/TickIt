@@ -1,23 +1,51 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
+using TickIT.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<InMemoryTicketStore>();
+builder.Services.AddSingleton<InMemoryUserStore>();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<TickITDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
+    ));
+
+// Cookie authentication
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme
+)
+.AddCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/Login";
+
+    options.Cookie.Name = "TickIT.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.SlidingExpiration = true;
+});
 
 var app = builder.Build();
 
-// Dev seed: categories + a placeholder requester (UserID 1) until login exists.
+// Seed ticket categories
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<TickITDbContext>();
+    var db = scope.ServiceProvider
+        .GetRequiredService<TickITDbContext>();
+
     if (!db.TicketCategories.Any())
     {
         db.TicketCategories.AddRange(
@@ -25,45 +53,35 @@ using (var scope = app.Services.CreateScope())
             new TicketCategory { CategoryName = "Software" },
             new TicketCategory { CategoryName = "Network" },
             new TicketCategory { CategoryName = "Account Access" },
-            new TicketCategory { CategoryName = "Other" });
+            new TicketCategory { CategoryName = "Other" }
+        );
+
+        db.SaveChanges();
     }
-    if (!db.Users.Any())
-    {
-        db.Users.Add(new User
-        {
-            FirstName = "Demo",
-            LastName = "User",
-            Username = "demo",
-            Email = "demo@tickit.local",
-            PasswordHash = "n/a",
-            ContactNumber = "0000000000",
-            Department = "IT",
-            Role = "user"
-        });
-    }
-    db.SaveChanges();
 }
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
 app.UseStaticFiles();
+
 app.UseRouting();
 
+// Authentication must come before authorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Landing}/{id?}")
-    .WithStaticAssets();
-
+    pattern: "{controller=Home}/{action=Landing}/{id?}"
+)
+.WithStaticAssets();
 
 app.Run();
