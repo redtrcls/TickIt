@@ -89,8 +89,14 @@ body {
 }
 
 .sidebar-bottom {
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.sidebar .logout {
+    color: #D6CDE7;
 }
 
 /* MAIN CONTENT */
@@ -119,39 +125,34 @@ body {
     font-size: 14px;
 }
 
-.user-profile {
+.profile {
     display: flex;
     align-items: center;
     gap: 11px;
 }
 
-.user-avatar {
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.avatar {
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background: #E9E1FA;
     color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-weight: 700;
 }
 
-.user-details {
+.profile-name {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-}
-
-.user-name {
     font-size: 13px;
-    font-weight: 600;
 }
 
-.user-role {
-    color: #858092;
-    font-size: 12px;
-}
+    .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
 
 /* TICKETS SECTION */
 .tickets-section {
