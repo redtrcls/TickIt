@@ -101,6 +101,19 @@ body {
     margin-top: auto;
 }
 
+.logout-form {
+    margin: 0;
+}
+
+.logout-form .logout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 /* ---------- MAIN CONTENT / HEADER ---------- */
 .main-content {
     flex: 1;
