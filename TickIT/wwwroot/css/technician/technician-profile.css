@@ -1,0 +1,360 @@
+﻿
+/* GENERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+/* MAIN LAYOUT */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.menu-label,
+.account-label {
+    color: #B9ACD3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin: 0 0 12px 12px;
+}
+
+.account-label {
+    margin-top: 35px;
+}
+
+.sidebar-menu {
+    flex: 1;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #D5CDE5;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+    .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background: #6846A5;
+        color: white;
+    }
+
+.sidebar-bottom {
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.sidebar .logout {
+    color: #D6CDE7;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 32px 38px;
+    min-width: 0;
+}
+
+/* HEADER */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+    .topbar h1 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .topbar p {
+        color: #898394;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+/* PROFILE CONTENT */
+.profile-content {
+    max-width: 950px;
+}
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.profile-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.profile-heading h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.profile-heading p {
+    color: #898394;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* PROFILE CARD */
+.profile-card {
+    background: white;
+    border-radius: 11px;
+    padding: 26px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #F0EDF4;
+}
+
+    .card-heading h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F0E8FA;
+    color: #6846A5;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* DETAILS GRID */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 30px;
+}
+
+.detail-item label {
+    display: block;
+    color: #898394;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.detail-value {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 13px;
+    background: #FAF9FC;
+    border: 1px solid #F0EDF4;
+    border-radius: 8px;
+    color: #777184;
+    font-size: 13px;
+}
+
+    .detail-value i {
+        color: #6846A5;
+        font-size: 16px;
+    }
+
+/* ACCOUNT INFORMATION */
+.account-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding: 16px;
+    background: #FAF9FC;
+    border-radius: 8px;
+}
+
+    .account-information div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #777184;
+        font-size: 12px;
+    }
+
+    .account-information i {
+        color: #6846A5;
+        font-size: 16px;
+    }
+
+    .account-information strong {
+        color: #6846A5;
+        font-size: 12px;
+    }
+
+/* FOOTER */
+.profile-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+    .profile-footer p {
+        color: #A09AAA;
+        font-size: 11px;
+        margin: 0;
+    }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 190px;
+        padding: 22px 12px;
+    }
+
+    .main-content {
+        padding: 25px 20px;
+    }
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .details-grid {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .brand {
+        margin-bottom: 20px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        padding: 17px;
+    }
+
+    .card-heading {
+        gap: 10px;
+    }
+}

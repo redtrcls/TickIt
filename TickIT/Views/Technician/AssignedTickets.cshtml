@@ -1,0 +1,128 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Assigned Tickets";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Tickets - TickIT</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/tickets/assigned-tickets.css" />
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
+                <span>TickIT</span>
+            </div>
+
+            <div class="sidebar-menu">
+                <p class="menu-label">MENU</p>
+
+                <a href="/Technician/Dashboard" class="nav-link">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/Technician/AssignedTickets" class="nav-link active">
+                    <i class="bi bi-ticket-detailed"></i>
+                    <span>Assigned Tickets</span>
+                </a>
+
+                <a href="/Technician/Availability" class="nav-link">
+                    <i class="bi bi-clock"></i>
+                    <span>My Availability</span>
+                </a>
+
+                <p class="menu-label account-label">ACCOUNT</p>
+
+                <a href="/Technician/Profile" class="nav-link">
+                    <i class="bi bi-person"></i>
+                    <span>My Profile</span>
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="/Account/Login" class="nav-link logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="page-heading">
+                    <h1>Assigned Tickets</h1>
+                    <p>View and manage the support tickets assigned to you.</p>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">T</div>
+                    <div class="profile-name">
+                        <strong>Technician</strong>
+                        <span>IT Support</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="tickets-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Assigned Tickets</h2>
+                        <p>Tickets that require your attention.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tickets-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date Submitted</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="bi bi-inbox"></i>
+                                        </div>
+                                        <h3>No assigned tickets yet</h3>
+                                        <p>Tickets assigned to you will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 TickIT. All rights reserved.
+            </footer>
+
+        </main>
+    </div>
+
+</body>
+</html>

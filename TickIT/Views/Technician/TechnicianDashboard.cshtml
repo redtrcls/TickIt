@@ -1,0 +1,180 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Dashboard | TickIT</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/technician/technician-dashboard.css" />
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
+                <span>TickIT</span>
+            </div>
+
+            <div class="sidebar-menu">
+                <p class="menu-label">MENU</p>
+
+                <a href="/Technician/Dashboard" class="nav-link active">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/Technician/AssignedTickets" class="nav-link">
+                    <i class="bi bi-ticket-detailed"></i>
+                    <span>Assigned Tickets</span>
+                </a>
+
+                <a href="/Technician/Availability" class="nav-link">
+                    <i class="bi bi-clock"></i>
+                    <span>My Availability</span>
+                </a>
+
+                <p class="account-label">ACCOUNT</p>
+
+                <a href="/Technician/Profile" class="nav-link">
+                    <i class="bi bi-person"></i>
+                    <span>My Profile</span>
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="/Account/Login" class="nav-link logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, Technician!</p>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">T</div>
+                    <div class="profile-name">
+                        <strong>Technician</strong>
+                        <span>IT Support</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Assigned Tickets</p>
+                        <h3>—</h3>
+                        <small>Total tickets assigned to you</small>
+                    </div>
+                    <div class="stat-icon purple-icon">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Open Tickets</p>
+                        <h3>—</h3>
+                        <small>Waiting to be handled</small>
+                    </div>
+                    <div class="stat-icon violet-icon">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>In Progress</p>
+                        <h3>—</h3>
+                        <small>Currently being handled</small>
+                    </div>
+                    <div class="stat-icon amber-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Resolved</p>
+                        <h3>—</h3>
+                        <small>Successfully resolved tickets</small>
+                    </div>
+                    <div class="stat-icon green-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RECENT ASSIGNED TICKETS -->
+            <section class="recent-tickets">
+
+                <div class="section-heading">
+                    <div>
+                        <h4>Recent Assigned Tickets</h4>
+                        <p>Monitor the support requests assigned to you.</p>
+                    </div>
+
+                    <a href="/Technician/AssignedTickets" class="view-all">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tickets-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <h5>No assigned tickets yet</h5>
+                                        <p>Tickets assigned to you will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>© 2026 TickIT. All rights reserved.</p>
+            </footer>
+
+        </main>
+    </div>
+
+</body>
+</html>
