@@ -53,37 +53,37 @@
                         <p>Enter the employee's details below.</p>
                     </div>
 
-                    <form>
+                    <form asp-controller="Admin" asp-action="AddTechnician" method="post">
 
                         <div class="form-grid">
 
                             <div class="form-group">
                                 <label for="fullName">Full Name</label>
-                                <input type="text" id="fullName" placeholder="Enter full name">
+                            <input type="text" id="fullName" name="fullName" placeholder="Enter full name" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="email">Email Address</label>
-                                <input type="email" id="email" placeholder="Enter email address">
+                            <input type="email" id="email" name="email" placeholder="Enter email address" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="contactNumber">Contact Number</label>
-                                <input type="tel" id="contactNumber" placeholder="Enter contact number">
+                            <input type="tel" id="contactNumber" name="contactNumber" placeholder="Enter contact number">
                             </div>
 
                             <div class="form-group">
                                 <label for="department">Department</label>
                                 <input type="text"
                                        id="department"
-                                       name="Department"
+                                       name="department"
                                        value="IT Department"
                                        readonly />
                             </div>
 
                             <div class="form-group">
                                 <label for="password">Password</label>
-                                <input type="password" id="password" placeholder="Enter password">
+                            <input type="password" id="password" name="password" placeholder="Enter password" required>
                             </div>
 
                             <div class="form-group">
@@ -98,7 +98,7 @@
                                 Cancel
                             </a>
 
-                            <button type="button" class="save-user-button">
+                            <button type="submit" class="save-user-button">
                                 <i class="bi bi-person-plus"></i>
                                 Create Account
                             </button>
