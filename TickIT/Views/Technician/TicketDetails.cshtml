@@ -1,4 +1,6 @@
-﻿@{
+﻿@model SupportTicket
+
+@{
     Layout = null;
     ViewData["Title"] = "Ticket Details";
 }
@@ -86,28 +88,28 @@
 
                 <div class="ticket-heading">
                     <div>
-                        <span class="ticket-id">Ticket ID: —</span>
-                        <h2>Ticket Subject</h2>
-                        <p>Submitted on —</p>
+                        <span class="ticket-id">Ticket ID: #@Model.TicketID</span>
+                        <h2>@Model.Subject</h2>
+                        <p>Submitted on @Model.DateSubmitted.ToString("MMM d, yyyy h:mm tt")</p>
                     </div>
 
-                    <span class="status-badge">Status: —</span>
+                    <span class="status-badge">Status: @Model.Status</span>
                 </div>
 
                 <div class="ticket-meta">
                     <div class="meta-item">
                         <span>PRIORITY</span>
-                        <strong>—</strong>
+                        <strong>@Model.Priority</strong>
                     </div>
 
                     <div class="meta-item">
                         <span>CATEGORY</span>
-                        <strong>—</strong>
+                        <strong>@Model.Category.CategoryName</strong>
                     </div>
 
                     <div class="meta-item">
                         <span>LAST UPDATED</span>
-                        <strong>—</strong>
+                        <strong>@(Model.LastUpdated?.ToString("MMM d, yyyy h:mm tt") ?? "Not updated yet")</strong>
                     </div>
                 </div>
 
@@ -119,9 +121,7 @@
 
                     <section class="content-card">
                         <h3>Problem Description</h3>
-                        <p class="description-placeholder">
-                            No ticket description available.
-                        </p>
+                        <p class="description-placeholder">@Model.Description</p>
                     </section>
 
                     <section class="content-card">
@@ -168,21 +168,23 @@
                     <section class="content-card">
                         <h3>Update Ticket Status</h3>
 
-                        <label for="ticketStatus">New Status</label>
-                        <select id="ticketStatus" disabled>
-                            <option selected>Select status</option>
-                            <option>Open</option>
-                            <option>In Progress</option>
-                            <option>Resolved</option>
-                            <option>Closed</option>
-                        </select>
+                        <form asp-controller="Technician" asp-action="UpdateTicketStatus" method="post">
+                            <input type="hidden" name="id" value="@Model.TicketID" />
+                            <label for="ticketStatus">New Status</label>
+                            <select id="ticketStatus" name="status">
+                                <option value="Open" selected="@(Model.Status == "Open")">Open</option>
+                                <option value="In Progress" selected="@(Model.Status == "In Progress")">In Progress</option>
+                                <option value="Resolved" selected="@(Model.Status == "Resolved")">Resolved</option>
+                                <option value="Closed" selected="@(Model.Status == "Closed")">Closed</option>
+                            </select>
 
-                        <button type="button" class="update-button" disabled>
+                            <button type="submit" class="update-button">
                             Update Status
-                        </button>
+                            </button>
+                        </form>
 
                         <p class="update-note">
-                            Status updates will be enabled after system integration.
+                            Status changes are saved in the current in-memory ticket store.
                         </p>
                     </section>
 

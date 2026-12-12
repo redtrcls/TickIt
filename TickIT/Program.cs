@@ -1,7 +1,11 @@
+using TickIT.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<InMemoryTicketStore>();
+builder.Services.AddSingleton<InMemoryUserStore>();
 
 var app = builder.Build();
 
