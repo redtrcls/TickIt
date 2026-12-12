@@ -90,6 +90,7 @@
                         <input type="text"
                                id="firstName"
                                name="FirstName"
+                               value="@(ViewData["FirstName"])"
                                placeholder="Enter your first name"
                                autocomplete="given-name"
                                required />
@@ -100,6 +101,7 @@
                         <input type="text"
                                id="lastName"
                                name="LastName"
+							   value="@(ViewData["LastName"])"
                                placeholder="Enter your last name"
                                autocomplete="family-name"
                                required />
@@ -110,6 +112,7 @@
                         <input type="email"
                                id="email"
                                name="Email"
+							   value="@(ViewData["Email"])"
                                placeholder="Enter your email address"
                                autocomplete="email"
                                required />
@@ -120,6 +123,7 @@
                         <input type="text"
                                id="username"
                                name="Username"
+                               value="@(ViewData["Username"])"
                                placeholder="Choose a username"
                                autocomplete="username"
                                required />
@@ -130,6 +134,7 @@
                         <input type="tel"
                                id="phone"
                                name="PhoneNumber"
+                               value="@(ViewData["PhoneNumber"])"
                                placeholder="Enter your phone number"
                                autocomplete="tel"
                                required />
@@ -140,6 +145,7 @@
                         <input type="text"
                                id="address"
                                name="Address"
+							   value="@(ViewData["Address"])"
                                placeholder="Enter your complete address"
                                autocomplete="street-address"
                                required />
