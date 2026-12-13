@@ -3,6 +3,18 @@
 @{
     Layout = null;
     ViewData["Title"] = "Ticket Details";
+
+    var technicianName = ViewBag.TechnicianName as string ?? "Technician";
+    var technicianInitial = technicianName.Length > 0 ? technicianName[0].ToString().ToUpper() : "T";
+
+    var requester = Model.Requester;
+    var requesterName = $"{requester.FirstName} {requester.LastName}".Trim();
+    var requesterInitial = requesterName.Length > 0 ? requesterName[0].ToString().ToUpper() : "U";
+
+    bool IsStatus(string value) =>
+        string.Equals(Model.Status, value, StringComparison.OrdinalIgnoreCase);
+
+    var updates = Model.Updates.OrderByDescending(update => update.DateUpdated).ToList();
 }
 
 <!DOCTYPE html>
@@ -15,6 +27,19 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/technician/technician.css" asp-append-version="true" />
+
+    <style>
+            .page-details .update-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+            .page-details .update-item { display: flex; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
+            .page-details .update-item:last-child { border-bottom: 0; padding-bottom: 0; }
+            .page-details .update-icon { flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #eef2ff; color: #4f46e5; }
+            .page-details .update-body { flex: 1; min-width: 0; }
+            .page-details .update-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #6b7280; }
+            .page-details .update-meta strong { color: #111827; }
+            .page-details .update-text { margin: 4px 0 0; color: #374151; overflow-wrap: anywhere; }
+            .page-details .content-card textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; resize: vertical; }
+            .page-details .alert { margin-bottom: 16px; }
+    </style>
 </head>
 <body class="tech-page page-details">
 
@@ -31,13 +56,22 @@
                 </div>
 
                 <div class="user-profile">
-                    <div class="user-avatar">T</div>
+                    <div class="user-avatar">@technicianInitial</div>
                     <div class="user-details">
-                        <span class="user-name">User Name</span>
+                        <span class="user-name">@technicianName</span>
                         <span class="user-role">Technician</span>
                     </div>
                 </div>
             </header>
+
+            @if (TempData["Success"] is string ticketSuccess)
+            {
+                <div class="alert alert-success" role="status">@ticketSuccess</div>
+            }
+            @if (TempData["Error"] is string ticketError)
+            {
+                <div class="alert alert-danger" role="alert">@ticketError</div>
+            }
 
             <a href="/Technician/AssignedTickets" class="back-link">
                 <i class="bi bi-arrow-left"></i>
@@ -81,17 +115,38 @@
 
                     <section class="content-card">
                         <h3>Problem Description</h3>
-                        <p class="description-placeholder">@Model.Description</p>
+                        <p class="description-placeholder">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</p>
                     </section>
 
                     <section class="content-card">
                         <h3>Ticket Updates</h3>
 
-                        <div class="empty-updates">
-                            <i class="bi bi-chat-square-text"></i>
-                            <h4>No updates yet</h4>
-                            <p>Updates related to this ticket will appear here.</p>
-                        </div>
+                        @if (updates.Count == 0)
+                        {
+                            <div class="empty-updates">
+                                <i class="bi bi-chat-square-text"></i>
+                                <h4>No updates yet</h4>
+                                <p>Updates related to this ticket will appear here.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ul class="update-list">
+                                @foreach (var update in updates)
+                                {
+                                    <li class="update-item">
+                                        <div class="update-icon"><i class="bi bi-arrow-repeat"></i></div>
+                                        <div class="update-body">
+                                            <div class="update-meta">
+                                                <span><strong>@update.User.FirstName @update.User.LastName</strong> &middot; @update.UpdateType</span>
+                                                <span>@update.DateUpdated.ToString("MMM d, yyyy h:mm tt")</span>
+                                            </div>
+                                            <p class="update-text">@update.Content</p>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
                     </section>
 
                 </div>
@@ -102,26 +157,26 @@
                         <h3>Employee Information</h3>
 
                         <div class="requester-info">
-                            <div class="requester-avatar">U</div>
+                            <div class="requester-avatar">@requesterInitial</div>
                             <div>
-                                <strong>Employee Name</strong>
+                                <strong>@requesterName</strong>
                                 <span>Employee</span>
                             </div>
                         </div>
 
                         <div class="info-row">
                             <span>Department</span>
-                            <strong>—</strong>
+                            <strong>@(string.IsNullOrWhiteSpace(requester.Department) ? "—" : requester.Department)</strong>
                         </div>
 
                         <div class="info-row">
                             <span>Email Address</span>
-                            <strong>—</strong>
+                            <strong>@(string.IsNullOrWhiteSpace(requester.Email) ? "—" : requester.Email)</strong>
                         </div>
 
                         <div class="info-row">
                             <span>Contact Number</span>
-                            <strong>—</strong>
+                            <strong>@(string.IsNullOrWhiteSpace(requester.ContactNumber) ? "—" : requester.ContactNumber)</strong>
                         </div>
                     </section>
 
@@ -130,22 +185,22 @@
 
                         <form asp-controller="Technician" asp-action="UpdateTicketStatus" method="post">
                             <input type="hidden" name="id" value="@Model.TicketID" />
+
                             <label for="ticketStatus">New Status</label>
                             <select id="ticketStatus" name="status">
-                                <option value="Open" selected="@(Model.Status == "Open")">Open</option>
-                                <option value="In Progress" selected="@(Model.Status == "In Progress")">In Progress</option>
-                                <option value="Resolved" selected="@(Model.Status == "Resolved")">Resolved</option>
-                                <option value="Closed" selected="@(Model.Status == "Closed")">Closed</option>
+                                <option value="Open" selected="@IsStatus("Open")">Open</option>
+                                <option value="In Progress" selected="@IsStatus("In Progress")">In Progress</option>
+                                <option value="Resolved" selected="@IsStatus("Resolved")">Resolved</option>
+                                <option value="Closed" selected="@IsStatus("Closed")">Closed</option>
                             </select>
 
+                            <label for="ticketNote" style="margin-top:14px;">Note (optional)</label>
+                            <textarea id="ticketNote" name="note" rows="3" maxlength="1000" placeholder="Add a short note about this change"></textarea>
+
                             <button type="submit" class="update-button">
-                            Update Status
+                                Update Status
                             </button>
                         </form>
-
-                        <p class="update-note">
-                            Status changes are saved in the current in-memory ticket store.
-                        </p>
                     </section>
 
                 </div>

@@ -89,17 +89,24 @@ namespace TickIT.Controllers
                     item.AssignedTechnicianID == technician.TechnicianID)
                 .FirstOrDefaultAsync();
 
-            return ticket is null ? NotFound() : View(ticket);
+            if (ticket is null)
+                return NotFound();
+
+            ViewBag.TechnicianName = $"{technician.User.FirstName} {technician.User.LastName}";
+            return View(ticket);
         }
 
         // POST: /Technician/UpdateTicketStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateTicketStatus(int id, string status)
+        public async Task<IActionResult> UpdateTicketStatus(int id, string status, string? note)
         {
             var technician = await GetCurrentTechnicianAsync();
             if (technician is null)
                 return NotFound("No technician profile is linked to this account.");
+
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                return Forbid();
 
             var chosenStatus = TicketStatusOptions.FirstOrDefault(option =>
                 option.Equals((status ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
@@ -119,43 +126,69 @@ namespace TickIT.Controllers
 
             var oldStatus = ticket.Status;
 
-            if (!oldStatus.Equals(chosenStatus, StringComparison.OrdinalIgnoreCase))
+            if (oldStatus.Equals(chosenStatus, StringComparison.OrdinalIgnoreCase))
             {
-                ticket.Status = chosenStatus;
-                ticket.LastUpdated = DateTime.Now;
-
-                if (chosenStatus == "Resolved")
-                {
-                    ticket.ResolvedDate = DateTime.Now;
-                    ticket.ClosedDate = null;
-                }
-                else if (chosenStatus == "Closed")
-                {
-                    ticket.ClosedDate = DateTime.Now;
-                    ticket.ResolvedDate ??= DateTime.Now;
-                }
-                else
-                {
-                    ticket.ResolvedDate = null;
-                    ticket.ClosedDate = null;
-                }
-
-                if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-                    return Forbid();
-
-                _context.TicketStatusHistories.Add(new TicketStatusHistory
-                {
-                    TicketID = ticket.TicketID,
-                    ChangedBy = userId,
-                    OldStatus = oldStatus,
-                    NewStatus = chosenStatus,
-                    DateChanged = DateTime.Now
-                });
-
-                await _context.SaveChangesAsync();
+                TempData["Error"] = $"This ticket is already marked as {chosenStatus}.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
             }
 
-            TempData["Success"] = "Ticket status updated successfully.";
+            ticket.Status = chosenStatus;
+            ticket.LastUpdated = DateTime.Now;
+
+            if (chosenStatus == "Resolved")
+            {
+                ticket.ResolvedDate = DateTime.Now;
+                ticket.ClosedDate = null;
+            }
+            else if (chosenStatus == "Closed")
+            {
+                ticket.ClosedDate = DateTime.Now;
+                ticket.ResolvedDate ??= DateTime.Now;
+            }
+            else
+            {
+                ticket.ResolvedDate = null;
+                ticket.ClosedDate = null;
+            }
+
+            _context.TicketStatusHistories.Add(new TicketStatusHistory
+            {
+                TicketID = ticket.TicketID,
+                ChangedBy = userId,
+                ChangedByUser = technician.User,   // sets the real foreign key column (ChangedByUserUserID)
+                OldStatus = oldStatus,
+                NewStatus = chosenStatus,
+                DateChanged = DateTime.Now
+            });
+
+            // Shows up under "Ticket Updates" on the details page.
+            var trimmedNote = (note ?? "").Trim();
+            if (trimmedNote.Length > 1000)
+                trimmedNote = trimmedNote[..1000];
+
+            _context.TicketUpdates.Add(new TicketUpdate
+            {
+                TicketID = ticket.TicketID,
+                UserID = userId,
+                UpdateType = "Status Change",
+                Content = $"Status changed from {oldStatus} to {chosenStatus}."
+                          + (trimmedNote.Length > 0 ? $" Note: {trimmedNote}" : ""),
+                DateUpdated = DateTime.Now
+            });
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Ticket status updated to {chosenStatus}.";
+            }
+            catch (DbUpdateException ex)
+            {
+                _context.ChangeTracker.Clear();
+
+                TempData["Error"] = "Unable to update the ticket status: "
+                                    + ex.GetBaseException().Message;
+            }
+
             return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
