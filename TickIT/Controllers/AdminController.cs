@@ -154,6 +154,48 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Categories));
         }
 
+        // REMOVE CATEGORY
+        // Tickets are linked to categories with cascade delete, so removing a
+        // category that has tickets would also delete those tickets. Only
+        // categories that no ticket uses can be removed.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveCategory(int categoryId)
+        {
+            var category = await _context.TicketCategories
+                .FirstOrDefaultAsync(item => item.CategoryID == categoryId);
+
+            if (category == null)
+            {
+                TempData["Error"] = "That category no longer exists.";
+                return RedirectToAction(nameof(Categories));
+            }
+
+            var ticketCount = await _context.SupportTickets
+                .CountAsync(ticket => ticket.CategoryID == categoryId);
+
+            if (ticketCount > 0)
+            {
+                TempData["Error"] = $"\"{category.CategoryName}\" can't be removed because " +
+                                    $"{ticketCount} ticket{(ticketCount == 1 ? " uses" : "s use")} it.";
+                return RedirectToAction(nameof(Categories));
+            }
+
+            try
+            {
+                _context.TicketCategories.Remove(category);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Category \"{category.CategoryName}\" was removed.";
+            }
+            catch (DbUpdateException)
+            {
+                _context.ChangeTracker.Clear();
+                TempData["Error"] = "Unable to remove the category. Please try again.";
+            }
+
+            return RedirectToAction(nameof(Categories));
+        }
+
         // ADD EMPLOYEE
 
         [HttpPost]
