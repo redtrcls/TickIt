@@ -1,7 +1,7 @@
 ﻿@model SupportTicket
 
 @{
-    Layout = "~/Views/User/RequesterLayout.cshtml";
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Ticket Details";
     ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
     ViewData["Active"] = "MyTickets";
@@ -30,7 +30,7 @@
     var technician = Model.AssignedTechnician?.User;
 }
 
-<a asp-controller="Requester" asp-action="MyTickets" class="back-link">
+<a asp-controller="Employee" asp-action="MyTickets" class="back-link">
     <i class="bi bi-arrow-left"></i>
     Back to My Tickets
 </a>
@@ -49,7 +49,7 @@
 
             @if (canEdit)
             {
-                <a asp-controller="Requester" asp-action="EditTicket" asp-route-id="@Model.TicketID" class="btn-action">
+                <a asp-controller="Employee" asp-action="EditTicket" asp-route-id="@Model.TicketID" class="btn-action">
                     <i class="bi bi-pencil-square"></i>
                     Edit Ticket
                 </a>

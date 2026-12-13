@@ -8,13 +8,13 @@ using TickIT.Models;
 namespace TickIT.Controllers
 {
     [Authorize]
-    public class RequesterController : Controller
+    public class EmployeeController : Controller
     {
         private static readonly string[] ValidPriorities = { "Low", "Medium", "High" };
 
         private readonly TickITDbContext _context;
 
-        public RequesterController(TickITDbContext context)
+        public EmployeeController(TickITDbContext context)
         {
             _context = context;
         }
@@ -57,7 +57,7 @@ namespace TickIT.Controllers
             if (CurrentUserId is not int userId) return Challenge();
 
             var tickets = await LoadTicketsAsync(userId);
-            return View("~/Views/User/UserDashboard.cshtml", tickets);
+            return View("~/Views/Employee/EmployeeDashboard.cshtml", tickets);
         }
 
         // My Tickets is the page in Views/Tickets (TicketsController.Index).
@@ -130,7 +130,7 @@ namespace TickIT.Controllers
 
             return ticket is null
                 ? NotFound()
-                : View("~/Views/User/TicketDetails.cshtml", ticket);
+                : View("~/Views/Employee/TicketDetails.cshtml", ticket);
         }
 
         // GET: Requester/EditTicket/5  (only for the requester's own Open, unassigned ticket)
@@ -156,7 +156,7 @@ namespace TickIT.Controllers
                 .OrderBy(c => c.CategoryName)
                 .ToListAsync();
 
-            return View("~/Views/User/EditTicket.cshtml", ticket);
+            return View("~/Views/Employee/EditTicket.cshtml", ticket);
         }
 
         // POST: Requester/EditTicket/5
@@ -223,7 +223,7 @@ namespace TickIT.Controllers
 
             return user is null
                 ? NotFound()
-                : View("~/Views/User/UserProfile.cshtml", user);
+                : View("~/Views/Employee/EmployeeProfile.cshtml", user);
         }
     }
 }

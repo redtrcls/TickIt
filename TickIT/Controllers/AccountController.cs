@@ -141,7 +141,7 @@ namespace TickIT.Controllers
             if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
                 return RedirectToAction("Dashboard", "Technician");
 
-            return RedirectToAction("Dashboard", "Requester");
+            return RedirectToAction("Dashboard", "Employee");
         }
     }
 }
