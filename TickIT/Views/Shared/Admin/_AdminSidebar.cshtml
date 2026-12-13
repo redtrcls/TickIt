@@ -54,10 +54,12 @@
             <span>My Profile</span>
         </a>
 
-        <a href="/Account/Login" class="nav-link logout-link">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
-        </a>
+        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+            <button type="submit" class="nav-link logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Logout</span>
+            </button>
+        </form>
     </div>
 
 </aside>

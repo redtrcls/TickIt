@@ -5,6 +5,29 @@
     ViewData["Title"] = "Ticket Details";
     ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
     ViewData["Active"] = "MyTickets";
+
+    var statusClass = Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase)
+        ? "progress"
+        : Model.Status.ToLowerInvariant();
+
+    var steps = new[] { "Open", "In Progress", "Resolved", "Closed" };
+    var currentStep = Array.FindIndex(steps, s => s.Equals(Model.Status, StringComparison.OrdinalIgnoreCase));
+
+    var canEdit = Model.Status.Equals("Open", StringComparison.OrdinalIgnoreCase)
+                  && Model.AssignedTechnicianID == null;
+
+    var isFinished = Model.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase)
+                     || Model.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase);
+
+    var updates = Model.Updates.OrderBy(u => u.DateUpdated).ToList();
+
+    // The technician records the final resolution as an update of type "Resolution".
+    var resolution = updates
+        .Where(u => u.UpdateType.Equals("Resolution", StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(u => u.DateUpdated)
+        .FirstOrDefault();
+
+    var technician = Model.AssignedTechnician?.User;
 }
 
 <a asp-controller="Requester" asp-action="MyTickets" class="back-link">
@@ -20,7 +43,18 @@
             <span class="ticket-ref">Ticket #@Model.TicketID</span>
             <h2>@Model.Subject</h2>
         </div>
-        <span class="badge-status status-@(Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase) ? "progress" : Model.Status.ToLowerInvariant())">@Model.Status</span>
+
+        <div class="ticket-heading-side">
+            <span class="badge-status status-@statusClass">@Model.Status</span>
+
+            @if (canEdit)
+            {
+                <a asp-controller="Requester" asp-action="EditTicket" asp-route-id="@Model.TicketID" class="btn-action">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Ticket
+                </a>
+            }
+        </div>
     </div>
 
     <div class="details-grid">
@@ -42,7 +76,10 @@
 
         <div class="detail-item">
             <label>Assigned Technician</label>
-            <div class="detail-value"><i class="bi bi-person-gear"></i><span>Not yet assigned</span></div>
+            <div class="detail-value">
+                <i class="bi bi-person-gear"></i>
+                <span>@(technician is null ? "Not yet assigned" : $"{technician.FirstName} {technician.LastName}")</span>
+            </div>
         </div>
 
         <div class="detail-item">
@@ -55,6 +92,22 @@
             <div class="detail-value"><i class="bi bi-clock-history"></i><span>@(Model.LastUpdated?.ToString("MMM d, yyyy h:mm tt") ?? "Not updated yet")</span></div>
         </div>
 
+        @if (Model.ResolvedDate.HasValue)
+        {
+            <div class="detail-item">
+                <label>Date Resolved</label>
+                <div class="detail-value"><i class="bi bi-check-circle"></i><span>@Model.ResolvedDate.Value.ToString("MMM d, yyyy h:mm tt")</span></div>
+            </div>
+        }
+
+        @if (Model.ClosedDate.HasValue)
+        {
+            <div class="detail-item">
+                <label>Date Closed</label>
+                <div class="detail-value"><i class="bi bi-lock"></i><span>@Model.ClosedDate.Value.ToString("MMM d, yyyy h:mm tt")</span></div>
+            </div>
+        }
+
     </div>
 
     <div class="description-block">
@@ -65,14 +118,51 @@
     <div class="tracker">
         <p class="tracker-label">Ticket progress</p>
         <ol class="tracker-steps">
-            <li class="current"><span class="t-dot"></span><span class="t-name">Open</span></li>
-            <li><span class="t-dot"></span><span class="t-name">In Progress</span></li>
-            <li><span class="t-dot"></span><span class="t-name">Resolved</span></li>
-            <li><span class="t-dot"></span><span class="t-name">Closed</span></li>
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <li class="@(i == currentStep ? "current" : i < currentStep ? "done" : "")">
+                    <span class="t-dot"></span>
+                    <span class="t-name">@steps[i]</span>
+                </li>
+            }
         </ol>
     </div>
 
 </section>
+
+@if (isFinished)
+{
+    <!-- FINAL RESOLUTION -->
+    <section class="panel">
+
+        <div class="section-heading">
+            <div>
+                <h4>Final Resolution</h4>
+                <p>How your ticket was resolved.</p>
+            </div>
+        </div>
+
+        <div class="resolution-block">
+            @if (resolution is not null && !string.IsNullOrWhiteSpace(resolution.Content))
+            {
+                <p>@resolution.Content</p>
+                <small>
+                    Recorded by @resolution.User.FirstName @resolution.User.LastName
+                    on @resolution.DateUpdated.ToString("MMM d, yyyy h:mm tt")
+                </small>
+            }
+            else
+            {
+                <p>
+                    This ticket was marked as @Model.Status.ToLowerInvariant()
+                    @(Model.ResolvedDate.HasValue ? $"on {Model.ResolvedDate.Value:MMM d, yyyy}" : "")
+                    No resolution notes were recorded.
+                </p>
+            }
+        </div>
+
+    </section>
+}
 
 <!-- TICKET UPDATES -->
 <section class="panel">
@@ -80,16 +170,41 @@
     <div class="section-heading">
         <div>
             <h4>Ticket Updates</h4>
-            <p>Notes and status changes from the IT team.</p>
+            <p>Notes and status changes recorded on this ticket.</p>
         </div>
     </div>
 
-    <div class="empty-state">
-        <div class="empty-icon">
-            <i class="bi bi-chat-left-text"></i>
+    @if (updates.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-chat-left-text"></i>
+            </div>
+            <h3>No updates yet</h3>
+            <p>Updates from your technician will appear here.</p>
         </div>
-        <h3>No updates yet</h3>
-        <p>Updates from your technician will appear here.</p>
-    </div>
+    }
+    else
+    {
+        <ul class="update-list">
+            @foreach (var update in updates)
+            {
+                <li class="update-item">
+                    <span class="update-dot"></span>
+                    <div class="update-body">
+                        <div class="update-meta">
+                            <strong>@update.UpdateType</strong>
+                            <span>@update.User.FirstName @update.User.LastName</span>
+                            <span>@update.DateUpdated.ToString("MMM d, yyyy h:mm tt")</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(update.Content))
+                        {
+                            <p>@update.Content</p>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
 
 </section>

@@ -1,4 +1,16 @@
 ﻿@model IEnumerable<TickIT.Models.SupportTicket>
+
+@{
+    var activeFilter = ViewBag.StatusFilter as string;
+    var visibleTickets = (ViewBag.FilteredTickets as List<SupportTicket>) ?? Model.ToList();
+    var filters = new Dictionary<string, string>
+    {
+        ["open"] = "Open",
+        ["in-progress"] = "In Progress",
+        ["resolved"] = "Resolved",
+        ["closed"] = "Closed"
+    };
+}
 @{
     Layout = null;
 }
@@ -135,6 +147,11 @@
                     <div class="alert alert-success" id="successMessage">@TempData["Success"]</div>
                 }
 
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
                 @if (!Model.Any())
                 {
                     <div class="empty-state">
@@ -153,26 +170,55 @@
                 }
                 else
                 {
-                    <div class="table-responsive">
-                        <table class="table align-middle" id="ticketsTable">
-                            <thead>
-                                <tr><th>#</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th></tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var t in Model)
-                                {
-                                    <tr data-ticket-id="@t.TicketID">
-                                        <td>@t.TicketID</td>
-                                        <td>@t.Subject</td>
-                                        <td>@t.Category.CategoryName</td>
-                                        <td>@t.Priority</td>
-                                        <td>@t.Status</td>
-                                        <td>@t.DateSubmitted.ToString("MMM d, yyyy h:mm tt")</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                    <!-- Filter by status -->
+                    <nav class="status-filter" aria-label="Filter tickets by status">
+                        <a asp-controller="Tickets" asp-action="Index" class="@(activeFilter is null ? "active" : "")">
+                            All <span>@Model.Count()</span>
+                        </a>
+                        @foreach (var f in filters)
+                        {
+                            <a asp-controller="Tickets" asp-action="Index" asp-route-status="@f.Key"
+                               class="@(string.Equals(activeFilter, f.Value, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                @f.Value <span>@Model.Count(t => string.Equals(t.Status, f.Value, StringComparison.OrdinalIgnoreCase))</span>
+                            </a>
+                        }
+                    </nav>
+
+                    @if (!visibleTickets.Any())
+                    {
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="bi bi-funnel"></i>
+                            </div>
+                            <h3>No @activeFilter tickets</h3>
+                            <p>None of your tickets have this status right now.</p>
+                            <a asp-controller="Tickets" asp-action="Index" class="create-button">Show all tickets</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle" id="ticketsTable">
+                                <thead>
+                                    <tr><th>#</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th>Action</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var t in visibleTickets)
+                                    {
+                                        <tr data-ticket-id="@t.TicketID">
+                                            <td>@t.TicketID</td>
+                                            <td>@t.Subject</td>
+                                            <td>@t.Category.CategoryName</td>
+                                            <td>@t.Priority</td>
+                                            <td>@t.Status</td>
+                                            <td>@t.DateSubmitted.ToString("MMM d, yyyy h:mm tt")</td>
+                                            <td><a class="view-link" asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@t.TicketID">View</a></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                 }
 
             </section>

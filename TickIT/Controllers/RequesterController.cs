@@ -36,6 +36,26 @@ namespace TickIT.Controllers
                 .OrderByDescending(t => t.DateSubmitted)
                 .ToListAsync();
 
+        // Shared by Submit and Edit so both apply the same rules.
+        private async Task<string?> ValidateTicketInputAsync(string subject, int categoryId, string priority, string description)
+        {
+            if (subject.Length == 0 || description.Length == 0 || priority.Length == 0)
+                return "Please complete all ticket fields.";
+            if (subject.Length > 200)
+                return "The subject must be 200 characters or fewer.";
+            if (description.Length > 1000)
+                return "The description must be 1000 characters or fewer.";
+            if (!ValidPriorities.Contains(priority))
+                return "Please choose a valid priority.";
+            if (!await _context.TicketCategories.AnyAsync(c => c.CategoryID == categoryId && c.IsActive))
+                return "Please choose a valid category.";
+            return null;
+        }
+
+        // A requester may only change a ticket that is still Open and not yet assigned.
+        private static bool IsEditable(SupportTicket t) =>
+            t.Status.Equals("Open", StringComparison.OrdinalIgnoreCase) && t.AssignedTechnicianID == null;
+
         public async Task<IActionResult> Dashboard()
         {
             if (CurrentUserId is not int userId) return Challenge();
@@ -58,17 +78,7 @@ namespace TickIT.Controllers
             description = (description ?? "").Trim();
             priority = (priority ?? "").Trim();
 
-            string? error = null;
-            if (subject.Length == 0 || description.Length == 0 || priority.Length == 0)
-                error = "Please complete all ticket fields.";
-            else if (subject.Length > 200)
-                error = "The subject must be 200 characters or fewer.";
-            else if (description.Length > 1000)
-                error = "The description must be 1000 characters or fewer.";
-            else if (!ValidPriorities.Contains(priority))
-                error = "Please choose a valid priority.";
-            else if (!await _context.TicketCategories.AnyAsync(c => c.CategoryID == categoryId && c.IsActive))
-                error = "Please choose a valid category.";
+            var error = await ValidateTicketInputAsync(subject, categoryId, priority, description);
 
             if (error is not null)
             {
@@ -118,11 +128,92 @@ namespace TickIT.Controllers
             var ticket = await _context.SupportTickets
                 .AsNoTracking()
                 .Include(t => t.Category)
+                .Include(t => t.AssignedTechnician).ThenInclude(tech => tech!.User)
+                .Include(t => t.Updates).ThenInclude(u => u.User)
                 .FirstOrDefaultAsync(t => t.TicketID == id && t.RequesterID == userId);
 
             return ticket is null
                 ? NotFound()
                 : View("~/Views/User/TicketDetails.cshtml", ticket);
+        }
+
+        // GET: Requester/EditTicket/5  (only for the requester's own Open, unassigned ticket)
+        [HttpGet]
+        public async Task<IActionResult> EditTicket(int id)
+        {
+            if (CurrentUserId is not int userId) return Challenge();
+
+            var ticket = await _context.SupportTickets
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.TicketID == id && t.RequesterID == userId);
+            if (ticket is null) return NotFound();
+
+            if (!IsEditable(ticket))
+            {
+                TempData["Error"] = "This ticket can no longer be edited because it has been assigned or is no longer open.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            ViewBag.Categories = await _context.TicketCategories
+                .AsNoTracking()
+                .Where(c => c.IsActive || c.CategoryID == ticket.CategoryID)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            return View("~/Views/User/EditTicket.cshtml", ticket);
+        }
+
+        // POST: Requester/EditTicket/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditTicket(int id, string subject, int categoryId, string priority, string description)
+        {
+            if (CurrentUserId is not int userId) return Challenge();
+
+            // Same ownership filter as everywhere else: other users' tickets are simply "not found".
+            var ticket = await _context.SupportTickets
+                .FirstOrDefaultAsync(t => t.TicketID == id && t.RequesterID == userId);
+            if (ticket is null) return NotFound();
+
+            // Re-checked on save, in case a technician picked the ticket up in the meantime.
+            if (!IsEditable(ticket))
+            {
+                TempData["Error"] = "This ticket can no longer be edited because it has been assigned or is no longer open.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            subject = (subject ?? "").Trim();
+            description = (description ?? "").Trim();
+            priority = (priority ?? "").Trim();
+
+            var error = await ValidateTicketInputAsync(subject, categoryId, priority, description);
+            if (error is not null)
+            {
+                TempData["Error"] = error;
+                return RedirectToAction(nameof(EditTicket), new { id });
+            }
+
+            var now = DateTime.Now;
+            ticket.Subject = subject;
+            ticket.CategoryID = categoryId;
+            ticket.Priority = priority;
+            ticket.Description = description;
+            ticket.LastUpdated = now;
+
+            // Leave a trace so the technician can see the ticket was changed.
+            _context.TicketUpdates.Add(new TicketUpdate
+            {
+                TicketID = ticket.TicketID,
+                UserID = userId,
+                UpdateType = "Edited",
+                Content = "The requester edited the ticket details.",
+                DateUpdated = now
+            });
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Ticket #{ticket.TicketID} was updated.";
+            return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
         public IActionResult Profile()

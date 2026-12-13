@@ -968,3 +968,98 @@ body {
     background: #FCE9E7;
     color: #B3382C;
 }
+
+
+/* ---------- TICKET DETAILS: ACTIONS, PROGRESS, RESOLUTION, UPDATES ---------- */
+.ticket-heading-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tracker-steps li.done {
+    color: #6846A5;
+}
+
+    .tracker-steps li.done .t-dot {
+        border-color: #6846A5;
+        background: #FFFFFF;
+    }
+
+    .tracker-steps li.done:not(:last-child)::after {
+        background: #6846A5;
+    }
+
+.resolution-block {
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #F1F8F3;
+    border-left: 4px solid #2F7D4D;
+}
+
+    .resolution-block p {
+        margin: 0 0 8px;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .resolution-block small {
+        color: #898394;
+        font-size: 12px;
+    }
+
+.update-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.update-item {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 20px;
+}
+
+    .update-item:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        top: 16px;
+        bottom: 0;
+        left: 6px;
+        width: 2px;
+        background: #E2DDEC;
+    }
+
+    .update-item:last-child {
+        padding-bottom: 0;
+    }
+
+.update-dot {
+    flex: 0 0 14px;
+    height: 14px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: #6846A5;
+}
+
+.update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: #898394;
+}
+
+    .update-meta strong {
+        color: #2E1A5B;
+        font-size: 13px;
+    }
+
+.update-body p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+}

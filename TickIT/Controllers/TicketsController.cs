@@ -18,14 +18,33 @@ namespace TickIT.Controllers
         {
             _context = context;
         }
-        // GET: TicketsController
-        public async Task<IActionResult> Index()
+        // GET: Tickets/Index?status=open|in-progress|resolved|closed
+        public async Task<IActionResult> Index(string? status)
         {
+            var userId = GetCurrentUserId();
+
+            // Always scoped to the logged-in requester.
             var tickets = await _context.SupportTickets
+                .AsNoTracking()
                 .Include(t => t.Category)
-                .Where(t => t.RequesterID == GetCurrentUserId())
+                .Where(t => t.RequesterID == userId)
                 .OrderByDescending(t => t.DateSubmitted)
                 .ToListAsync();
+
+            // Only known filter values are accepted; anything else shows all tickets.
+            string? filterStatus = (status ?? "").Trim().ToLowerInvariant() switch
+            {
+                "open" => "Open",
+                "in-progress" => "In Progress",
+                "resolved" => "Resolved",
+                "closed" => "Closed",
+                _ => null
+            };
+
+            ViewBag.StatusFilter = filterStatus;
+            ViewBag.FilteredTickets = filterStatus is null
+                ? tickets
+                : tickets.Where(t => t.Status.Equals(filterStatus, StringComparison.OrdinalIgnoreCase)).ToList();
 
             return View("MyTickets", tickets);
         }

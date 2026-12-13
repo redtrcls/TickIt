@@ -373,3 +373,58 @@ body {
     font-family: inherit;
     cursor: pointer;
 }
+
+/* Filter tickets by status */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+    .status-filter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border: 1px solid #E2DDEC;
+        border-radius: 20px;
+        background: #FFFFFF;
+        color: #6B6578;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .status-filter a span {
+            padding: 1px 7px;
+            border-radius: 10px;
+            background: #F3F0F8;
+            font-size: 11px;
+        }
+
+        .status-filter a:hover {
+            border-color: #6846A5;
+            color: #6846A5;
+        }
+
+        .status-filter a.active {
+            border-color: #6846A5;
+            background: #6846A5;
+            color: #FFFFFF;
+        }
+
+            .status-filter a.active span {
+                background: rgba(255, 255, 255, 0.25);
+                color: #FFFFFF;
+            }
+
+.view-link {
+    color: #6846A5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .view-link:hover {
+        text-decoration: underline;
+    }
