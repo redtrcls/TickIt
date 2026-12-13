@@ -117,10 +117,13 @@
                     <i class="bi bi-funnel"></i>
                 </div>
                 <h3>No @activeFilter tickets</h3>
-                <p>
-                    None of your tickets have this status right now.
-                    <a asp-controller="Tickets" asp-action="Index">Show all tickets.</a>
-                </p>
+                <p>None of your tickets have this status right now.</p>
+
+                <a class="btn-view-ticket"
+                   asp-controller="Tickets"
+                   asp-action="Index">
+                    Show All Tickets
+                </a>
             </div>
         }
         else
@@ -148,7 +151,14 @@
                                 <td><span class="priority-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
                                 <td><span class="status-@StatusClass(t.Status)">@t.Status</span></td>
                                 <td>@t.DateSubmitted.ToString("MMM d, yyyy")</td>
-                                <td><a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@t.TicketID">View</a></td>
+                                <td>
+                                    <a class="btn-view-ticket"
+                                       asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        View
+                                    </a>
+                                </td>
                             </tr>
                         }
                     </tbody>

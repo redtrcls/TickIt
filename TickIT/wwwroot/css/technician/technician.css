@@ -1865,3 +1865,89 @@ body.page-profile {
         color: #fff;
         transform: translateY(-1px);
     }
+/* Dashboard Table Data */
+.page-dashboard .recent-tickets .tickets-table tbody td {
+    font-size: 14px;
+    font-weight: 400;
+    color: #29233A;
+    padding: 12px 16px;
+    vertical-align: middle;
+}
+
+    /* Priority and Status */
+    .page-dashboard .recent-tickets .tickets-table tbody td span {
+        font-size: 13px;
+        font-weight: 500;
+    }
+/* Dashboard Recent Tickets */
+.page-dashboard .recent-tickets .section-heading {
+    margin-bottom: 22px;
+}
+
+    .page-dashboard .recent-tickets .section-heading h4 {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #29233A;
+    }
+
+    .page-dashboard .recent-tickets .section-heading p {
+        font-size: 14px;
+        margin-bottom: 0;
+        color: #858092;
+    }
+
+.page-dashboard .recent-tickets .view-all {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6846A5;
+    text-decoration: none;
+}
+
+    .page-dashboard .recent-tickets .view-all:hover {
+        color: #523586;
+        text-decoration: underline;
+    }
+
+/* Table */
+.page-dashboard .recent-tickets .tickets-table th {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 13px 16px;
+    color: #777187;
+}
+
+.page-dashboard .recent-tickets .tickets-table td {
+    font-size: 14px;
+    font-weight: 400;
+    padding: 12px 16px;
+    color: #29233A;
+    vertical-align: middle;
+}
+
+/* View Ticket Button */
+.page-dashboard .recent-tickets .btn-view-ticket {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 13px;
+    min-height: 34px;
+    background: #6846A5;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+}
+
+    .page-dashboard .recent-tickets .btn-view-ticket:hover {
+        background: #523586;
+        color: #FFFFFF;
+    }
+
+    .page-dashboard .recent-tickets .btn-view-ticket i {
+        font-size: 12px;
+    }
