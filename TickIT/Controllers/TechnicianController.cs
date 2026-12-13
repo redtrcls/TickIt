@@ -89,13 +89,17 @@ namespace TickIT.Controllers
                     item.AssignedTechnicianID == technician.TechnicianID)
                 .FirstOrDefaultAsync();
 
-            return ticket is null ? NotFound() : View(ticket);
+            if (ticket is null)
+                return NotFound();
+
+            ViewBag.TechnicianName = $"{technician.User.FirstName} {technician.User.LastName}";
+            return View(ticket);
         }
 
         // POST: /Technician/UpdateTicketStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateTicketStatus(int id, string status)
+        public async Task<IActionResult> UpdateTicketStatus(int id, string status, string? note)
         {
             var technician = await GetCurrentTechnicianAsync();
             if (technician is null)
@@ -151,9 +155,25 @@ namespace TickIT.Controllers
             {
                 TicketID = ticket.TicketID,
                 ChangedBy = userId,
+                ChangedByUser = technician.User,   // sets the real foreign key column (ChangedByUserUserID)
                 OldStatus = oldStatus,
                 NewStatus = chosenStatus,
                 DateChanged = DateTime.Now
+            });
+
+            // Shows up under "Ticket Updates" on the details page.
+            var trimmedNote = (note ?? "").Trim();
+            if (trimmedNote.Length > 1000)
+                trimmedNote = trimmedNote[..1000];
+
+            _context.TicketUpdates.Add(new TicketUpdate
+            {
+                TicketID = ticket.TicketID,
+                UserID = userId,
+                UpdateType = "Status Change",
+                Content = $"Status changed from {oldStatus} to {chosenStatus}."
+                          + (trimmedNote.Length > 0 ? $" Note: {trimmedNote}" : ""),
+                DateUpdated = DateTime.Now
             });
 
             try
@@ -165,9 +185,6 @@ namespace TickIT.Controllers
             {
                 _context.ChangeTracker.Clear();
 
-                // The real database message is shown while you are developing,
-                // so you can see exactly what failed. Replace it with a plain
-                // "Unable to update the ticket status." before you go live.
                 TempData["Error"] = "Unable to update the ticket status: "
                                     + ex.GetBaseException().Message;
             }
