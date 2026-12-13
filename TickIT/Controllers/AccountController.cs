@@ -43,7 +43,7 @@ namespace TickIT.Controllers
             if (string.IsNullOrWhiteSpace(Email) ||
                 string.IsNullOrWhiteSpace(Password))
             {
-                ViewBag.Error = "Please enter your username/email and password.";
+                ViewBag.Error = "Please enter your email and password.";
                 return View();
             }
 
@@ -58,14 +58,12 @@ namespace TickIT.Controllers
                     UserID = 0,
                     FirstName = "System",
                     LastName = "Administrator",
-                    Username = "admin",
                     Email = "admin@tickit.local",
                     Role = "Admin",
                     AccountStatus = "active"
                 }
                 : await _context.Users.FirstOrDefaultAsync(u =>
-                    u.Email.ToLower() == loginInput ||
-                    u.Username.ToLower() == loginInput);
+                    u.Email.ToLower() == loginInput);
 
             if (user == null ||
                 user.AccountStatus?.ToLower() != "active")
@@ -92,7 +90,6 @@ namespace TickIT.Controllers
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
-                new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.GivenName, user.FirstName),
                 new Claim(ClaimTypes.Surname, user.LastName),
@@ -141,7 +138,7 @@ namespace TickIT.Controllers
             if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
                 return RedirectToAction("Dashboard", "Technician");
 
-            return RedirectToAction("Dashboard", "Requester");
+            return RedirectToAction("Dashboard", "Employee");
         }
     }
 }

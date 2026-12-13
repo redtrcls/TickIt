@@ -10,6 +10,10 @@
     var contactValue = ViewData.ModelState["contactNumber"]?.AttemptedValue ?? "";
     var departmentValue = ViewData.ModelState["department"]?.AttemptedValue ?? "";
     var statusValue = ViewData.ModelState["status"]?.AttemptedValue ?? "Active";
+
+    string Title(string? text) => string.IsNullOrEmpty(text)
+        ? ""
+        : char.ToUpper(text[0]) + text[1..].ToLower();
 }
 
 <!DOCTYPE html>
@@ -167,8 +171,23 @@
                                             <td>@employee.Department</td>
                                             <td>@employee.ContactNumber</td>
                                             <td>@employee.Email</td>
-                                            <td>@employee.AccountStatus</td>
-                                            <td>—</td>
+                                            <td><span class="status-pill status-@employee.AccountStatus.ToLowerInvariant()">@Title(employee.AccountStatus)</span></td>
+                                            <td>
+                                                <button type="button"
+                                                        class="table-action-button"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editEmployeeModal"
+                                                        data-id="@employee.UserID"
+                                                        data-first="@employee.FirstName"
+                                                        data-last="@employee.LastName"
+                                                        data-email="@employee.Email"
+                                                        data-contact="@employee.ContactNumber"
+                                                        data-department="@employee.Department"
+                                                        data-status="@Title(employee.AccountStatus)">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                    Edit
+                                                </button>
+                                            </td>
                                         </tr>
                                     }
                                 }
@@ -461,5 +480,121 @@
             });
     </script>
 
+    <div class="modal fade tickit-modal" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="editEmployeeModalLabel">Edit Employee</h5>
+                        <p class="mb-0">Update this employee's account information.</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form asp-controller="Admin" asp-action="EditEmployee" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" id="editEmployeeId">
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="editEmployeeFirstName">First Name</label>
+                                <input type="text" id="editEmployeeFirstName" name="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeeLastName">Last Name</label>
+                                <input type="text" id="editEmployeeLastName" name="lastName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeeEmail">Email Address</label>
+                                <input type="email" id="editEmployeeEmail" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeeContact">Contact Number</label>
+                                <input type="text" id="editEmployeeContact" name="contactNumber" maxlength="11" inputmode="numeric">
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeeDepartment">Department</label>
+                                <select id="editEmployeeDepartment" name="department">
+                                    <option>Human Resources</option>
+                                    <option>Finance</option>
+                                    <option>Marketing</option>
+                                    <option>IT</option>
+                                    <option>Operations</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeeStatus">Status</label>
+                                <select id="editEmployeeStatus" name="status">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                    <option value="Terminated" hidden disabled>Terminated</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmployeePassword">New Password</label>
+                                <input type="password" id="editEmployeePassword" name="newPassword" placeholder="Leave blank to keep current password" autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="terminate-confirm" id="editEmployeeTerminateConfirm" hidden>
+                            <p><i class="bi bi-exclamation-triangle"></i> Terminating this account stops the employee from signing in. Their tickets are kept. Do you want to continue?</p>
+                            <div class="terminate-confirm-actions">
+                                <button type="submit" class="terminate-confirm-button" asp-controller="Admin" asp-action="TerminateEmployee" formnovalidate>Yes, terminate account</button>
+                                <button type="button" class="cancel-button" data-terminate-cancel>Keep account</button>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="terminate-button" id="editEmployeeTerminate" data-terminate-open>
+                                <i class="bi bi-person-x"></i> Terminate
+                            </button>
+                            <button type="button" class="cancel-button" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="save-user-button"><i class="bi bi-check-lg"></i> Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const modal = document.getElementById("editEmployeeModal");
+            const confirmBox = document.getElementById("editEmployeeTerminateConfirm");
+            const terminateButton = document.getElementById("editEmployeeTerminate");
+
+            function setSelect(select, value) {
+                const exists = Array.from(select.options).some(option => option.value === value || option.text === value);
+                if (!exists && value) select.add(new Option(value, value));
+                select.value = value;
+            }
+
+            modal.addEventListener("show.bs.modal", event => {
+                const button = event.relatedTarget;
+                if (!button) return;
+
+                document.getElementById("editEmployeeId").value = button.dataset.id;
+                document.getElementById("editEmployeeFirstName").value = button.dataset.first;
+                document.getElementById("editEmployeeLastName").value = button.dataset.last;
+                document.getElementById("editEmployeeEmail").value = button.dataset.email;
+                document.getElementById("editEmployeeContact").value = button.dataset.contact || "";
+                document.getElementById("editEmployeePassword").value = "";
+                setSelect(document.getElementById("editEmployeeDepartment"), button.dataset.department);
+
+                const status = document.getElementById("editEmployeeStatus");
+                const terminated = (button.dataset.status || "").toLowerCase() === "terminated";
+                const terminatedOption = status.querySelector('option[value="Terminated"]');
+                terminatedOption.hidden = !terminated;
+                terminatedOption.disabled = !terminated;
+                status.value = button.dataset.status;
+                terminateButton.disabled = terminated;
+                confirmBox.hidden = true;
+            });
+
+            terminateButton.addEventListener("click", () => confirmBox.hidden = false);
+            modal.querySelector("[data-terminate-cancel]").addEventListener("click", () => confirmBox.hidden = true);
+        })();
+    </script>
 </body>
 </html>

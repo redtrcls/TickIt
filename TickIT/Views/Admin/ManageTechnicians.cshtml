@@ -3,6 +3,15 @@
 @{
     var technicians = Model ?? Array.Empty<Technician>();
     Layout = null;
+
+    var firstNameValue = ViewData.ModelState["firstName"]?.AttemptedValue ?? "";
+    var lastNameValue = ViewData.ModelState["lastName"]?.AttemptedValue ?? "";
+    var emailValue = ViewData.ModelState["email"]?.AttemptedValue ?? "";
+    var contactValue = ViewData.ModelState["contactNumber"]?.AttemptedValue ?? "";
+    var departmentValue = ViewData.ModelState["department"]?.AttemptedValue ?? "";
+    var statusValue = ViewData.ModelState["status"]?.AttemptedValue ?? "Active";
+
+    string Title(string? text) => string.IsNullOrEmpty(text) ? "" : char.ToUpper(text[0]) + text[1..].ToLower();
 }
 
 <!DOCTYPE html>
@@ -14,7 +23,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link rel="stylesheet" href="~/css/admin/admin-dashboard.css" />
+    <link rel="stylesheet" href="~/css/admin/admin-dashboard.css" asp-append-version="true" />
 </head>
 <body>
 
@@ -43,6 +52,15 @@
             </header>
 
             <section class="admin-content">
+
+                @if (TempData["Success"] is string adminSuccess)
+                {
+                    <div class="admin-alert admin-alert-success" role="status">@adminSuccess</div>
+                }
+                @if (TempData["Error"] is string adminError)
+                {
+                    <div class="admin-alert admin-alert-error" role="alert">@adminError</div>
+                }
 
                 <div class="page-header">
                     <div>
@@ -86,13 +104,35 @@
                                 {
                                     foreach (var technician in technicians)
                                     {
+                                        var isTerminated = technician.User.AccountStatus.Equals("terminated", StringComparison.OrdinalIgnoreCase);
+                                        var hasAvailability = !string.IsNullOrWhiteSpace(technician.Availability);
+                                        var statusText = isTerminated ? "Terminated" : (hasAvailability ? technician.Availability! : "Not Set");
+                                        var statusClass = isTerminated ? "terminated" : (hasAvailability ? technician.Availability!.ToLowerInvariant() : "unavailable");
+
                                         <tr>
                                             <td>@technician.User.FirstName @technician.User.LastName</td>
                                             <td>@technician.User.Department</td>
                                             <td>@technician.User.ContactNumber</td>
                                             <td>@technician.User.Email</td>
-                                            <td>@technician.User.AccountStatus</td>
-                                            <td>—</td>
+                                            <td><span class="status-pill status-@statusClass">@statusText</span></td>
+                                            <td>
+                                                <button type="button"
+                                                        class="table-action-button"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editTechnicianModal"
+                                                        data-id="@technician.TechnicianID"
+                                                        data-first="@technician.User.FirstName"
+                                                        data-last="@technician.User.LastName"
+                                                        data-email="@technician.User.Email"
+                                                        data-contact="@technician.User.ContactNumber"
+                                                        data-department="@technician.User.Department"
+                                                        data-specialization="@technician.Specialization"
+                                                        data-availability="@(hasAvailability ? technician.Availability : "Not Set")"
+                                                        data-status="@Title(technician.User.AccountStatus)">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                    Edit
+                                                </button>
+                                            </td>
                                         </tr>
                                     }
                                 }
@@ -125,8 +165,31 @@
                             @Html.AntiForgeryToken()
 
                             <div class="form-group">
-                                <label for="technicianName">Full Name</label>
-                                <input type="text" id="technicianName" name="fullName" placeholder="Enter full name" required>
+                                <label for="employeeFirstName">First Name</label>
+
+                                <input type="text"
+                                       id="employeeFirstName"
+                                       name="firstName"
+                                       value="@firstNameValue"
+                                       placeholder="Enter first name"
+                                       class="@(ViewData.ModelState["firstName"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                       required>
+
+                                @Html.ValidationMessage("firstName", "", new { @class = "field-error" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="employeeLastName">Last Name</label>
+
+                                <input type="text"
+                                       id="employeeLastName"
+                                       name="lastName"
+                                       value="@lastNameValue"
+                                       placeholder="Enter last name"
+                                       class="@(ViewData.ModelState["lastName"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                       required>
+
+                                @Html.ValidationMessage("lastName", "", new { @class = "field-error" })
                             </div>
 
                             <div class="form-group">
@@ -172,6 +235,133 @@
             </div>
         </div>
     </div>
+
+    <!-- EDIT TECHNICIAN MODAL -->
+    <div class="modal fade tickit-modal" id="editTechnicianModal" tabindex="-1" aria-labelledby="editTechnicianModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="editTechnicianModalLabel">Edit Technician</h5>
+                        <p class="mb-0">Update this technician's account information.</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form asp-controller="Admin" asp-action="EditTechnician" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="technicianId" id="editTechnicianId" />
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="editTechnicianFirstName">First Name</label>
+                                <input type="text" id="editTechnicianFirstName" name="firstName" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianLastName">Last Name</label>
+                                <input type="text" id="editTechnicianLastName" name="lastName" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianEmail">Email Address</label>
+                                <input type="email" id="editTechnicianEmail" name="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianContact">Contact Number</label>
+                                <input type="text" id="editTechnicianContact" name="contactNumber">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianDepartment">Department</label>
+                                <input type="text" id="editTechnicianDepartment" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianSpecialization">Specialization</label>
+                                <input type="text" id="editTechnicianSpecialization" name="specialization" placeholder="e.g. Network Support">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianPassword">New Password</label>
+                                <input type="password" id="editTechnicianPassword" name="newPassword" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+                            </div>
+
+                        </div>
+
+                        <div class="terminate-confirm" id="editTechnicianTerminateConfirm" hidden>
+                            <p>
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Terminating this account stops the technician from signing in, and any tickets they have not finished are unassigned. Do you want to continue?
+                            </p>
+                            <div class="terminate-confirm-actions">
+                                <button type="submit" class="terminate-confirm-button" asp-controller="Admin" asp-action="TerminateTechnician" formnovalidate>
+                                    Yes, terminate account
+                                </button>
+                                <button type="button" class="cancel-button" data-terminate-cancel>Keep account</button>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="terminate-button" id="editTechnicianTerminate" data-terminate-open>
+                                <i class="bi bi-person-x"></i>
+                                Terminate
+                            </button>
+                            <button type="submit" class="reactivate-button" id="editTechnicianReactivate" asp-controller="Admin" asp-action="ReactivateTechnician" formnovalidate hidden>
+                                <i class="bi bi-person-check"></i>
+                                Reactivate
+                            </button>
+                            <button type="button" class="cancel-button" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="save-user-button">
+                                <i class="bi bi-check-lg"></i>
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        (function () {
+            var modal = document.getElementById("editTechnicianModal");
+            var confirmBox = document.getElementById("editTechnicianTerminateConfirm");
+            var terminateButton = document.getElementById("editTechnicianTerminate");
+
+            modal.addEventListener("show.bs.modal", function (event) {
+                var button = event.relatedTarget;
+                if (!button) return;
+
+                document.getElementById("editTechnicianId").value = button.dataset.id;
+                document.getElementById("editTechnicianFirstName").value = button.dataset.first || "";
+                document.getElementById("editTechnicianLastName").value = button.dataset.last || "";
+                document.getElementById("editTechnicianEmail").value = button.dataset.email;
+                document.getElementById("editTechnicianContact").value = button.dataset.contact || "";
+                document.getElementById("editTechnicianDepartment").value = button.dataset.department || "";
+                document.getElementById("editTechnicianSpecialization").value = button.dataset.specialization || "";
+                document.getElementById("editTechnicianPassword").value = "";
+
+                var terminated = (button.dataset.status || "").toLowerCase() === "terminated";
+                terminateButton.hidden = terminated;
+                document.getElementById("editTechnicianReactivate").hidden = !terminated;
+                confirmBox.hidden = true;
+            });
+
+            modal.querySelector("[data-terminate-open]").addEventListener("click", function () {
+                confirmBox.hidden = false;
+            });
+            modal.querySelector("[data-terminate-cancel]").addEventListener("click", function () {
+                confirmBox.hidden = true;
+            });
+        })();
+    </script>
 </body>
 </html>
