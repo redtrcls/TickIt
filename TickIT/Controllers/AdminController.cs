@@ -29,10 +29,31 @@ namespace TickIT.Controllers
             return View("AdminDashboard", tickets);
         }
 
-        public IActionResult Profile()
+        public async Task<IActionResult> Profile()
         {
-            return View("AdminProfile");
+            var userIdClaim = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            var admin = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(user =>
+                    user.UserID == userId &&
+                    user.Role == "Admin");
+
+            if (admin == null)
+            {
+                return NotFound("Administrator account not found.");
+            }
+
+            return View("AdminProfile", admin);
         }
+
 
         public IActionResult Employees()
         {
@@ -45,11 +66,6 @@ namespace TickIT.Controllers
             return View("ManageEmployees", employees);
         }
 
-        public IActionResult AddEmployee()
-        {
-            return View();
-        }
-
         public IActionResult Technicians()
         {
             var technicians = _context.Technicians
@@ -60,10 +76,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageTechnicians.cshtml", technicians);
         }
-        public IActionResult AddTechnician()
-        {
-            return View();
-        }
+       
         public IActionResult Tickets()
         {
             var tickets = _context.SupportTickets
@@ -115,15 +128,15 @@ namespace TickIT.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string contactNumber,
             string department,
             string password,
             string status = "Active")
         {
-            var name = SplitName(fullName);
-            if (name is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            if (firstName is null && lastName is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
                 return View();
@@ -131,8 +144,8 @@ namespace TickIT.Controllers
 
             var user = new User
             {
-                FirstName = name.Value.FirstName,
-                LastName = name.Value.LastName,
+                FirstName = firstName.Trim(),
+                LastName = lastName.Trim(),
                 Username = email.Trim().ToLowerInvariant(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
@@ -150,15 +163,15 @@ namespace TickIT.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddTechnician(
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string contactNumber,
             string department,
             string password,
             string status = "Active")
         {
-            var name = SplitName(fullName);
-            if (name is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            if (firstName is null && lastName is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
                 return View();
@@ -166,8 +179,8 @@ namespace TickIT.Controllers
 
             var user = new User
             {
-                FirstName = name.Value.FirstName,
-                LastName = name.Value.LastName,
+                FirstName = firstName.Trim(),
+                LastName = lastName.Trim(),
                 Username = email.Trim().ToLowerInvariant(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
@@ -187,14 +200,6 @@ namespace TickIT.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Technicians));
-        }
-
-        private static (string FirstName, string LastName)? SplitName(string? fullName)
-        {
-            var parts = fullName?.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return parts is { Length: >= 2 }
-                ? (parts[0], string.Join(' ', parts.Skip(1)))
-                : null;
         }
     }
 }
