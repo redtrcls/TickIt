@@ -105,14 +105,14 @@ body {
     margin: 0;
 }
 
-.logout-form .logout {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    font-family: inherit;
-    text-align: left;
-    cursor: pointer;
-}
+    .logout-form .logout {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
 
 /* ---------- MAIN CONTENT / HEADER ---------- */
 .main-content {
@@ -412,7 +412,37 @@ body {
 }
 
 .submit-ticket-modal .ticket-form {
-    gap: 20px 25px;
+    display: block;
+}
+
+/* Desktop: Subject / Category / Priority on the left, Description on the right,
+   the info note across the bottom, buttons directly under the note. */
+@media (min-width: 577px) {
+    .submit-ticket-modal .modal-body > .form-group {
+        grid-column: 1;
+    }
+
+    .submit-ticket-modal .modal-body > .description-field {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .submit-ticket-modal .modal-body > .description-field textarea {
+            flex: 1;
+            min-height: 150px;
+            resize: none;
+        }
+
+    .submit-ticket-modal .modal-body > .form-note {
+        grid-column: 1 / -1;
+    }
+
+    .submit-ticket-modal .modal-footer {
+        border-top: 0;
+        padding-top: 12px;
+    }
 }
 
 .submit-ticket-modal .btn-cancel {
@@ -918,3 +948,164 @@ body {
         gap: 10px;
     }
 }
+
+
+/* ---------- FLASH MESSAGES ---------- */
+.flash {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.flash-success {
+    background: #E4F4E9;
+    color: #2F7D4D;
+}
+
+.flash-error {
+    background: #FCE9E7;
+    color: #B3382C;
+}
+
+
+/* ---------- TICKET DETAILS: ACTIONS, PROGRESS, RESOLUTION, UPDATES ---------- */
+.ticket-heading-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tracker-steps li.done {
+    color: #6846A5;
+}
+
+    .tracker-steps li.done .t-dot {
+        border-color: #6846A5;
+        background: #FFFFFF;
+    }
+
+    .tracker-steps li.done:not(:last-child)::after {
+        background: #6846A5;
+    }
+
+.resolution-block {
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #F1F8F3;
+    border-left: 4px solid #2F7D4D;
+}
+
+    .resolution-block p {
+        margin: 0 0 8px;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .resolution-block small {
+        color: #898394;
+        font-size: 12px;
+    }
+
+.update-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.update-item {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 20px;
+}
+
+    .update-item:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        top: 16px;
+        bottom: 0;
+        left: 6px;
+        width: 2px;
+        background: #E2DDEC;
+    }
+
+    .update-item:last-child {
+        padding-bottom: 0;
+    }
+
+.update-dot {
+    flex: 0 0 14px;
+    height: 14px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: #6846A5;
+}
+
+.update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: #898394;
+}
+
+    .update-meta strong {
+        color: #2E1A5B;
+        font-size: 13px;
+    }
+
+.update-body p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+
+/* ---------- MY TICKETS: STATUS FILTER ---------- */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+    .status-filter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border: 1px solid #E2DDEC;
+        border-radius: 20px;
+        background: #FFFFFF;
+        color: #6B6578;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .status-filter a span {
+            padding: 1px 7px;
+            border-radius: 10px;
+            background: #F3F0F8;
+            font-size: 11px;
+        }
+
+        .status-filter a:hover {
+            border-color: #6846A5;
+            color: #6846A5;
+        }
+
+        .status-filter a.active {
+            border-color: #6846A5;
+            background: #6846A5;
+            color: #FFFFFF;
+        }
+
+            .status-filter a.active span {
+                background: rgba(255, 255, 255, 0.25);
+                color: #FFFFFF;
+            }

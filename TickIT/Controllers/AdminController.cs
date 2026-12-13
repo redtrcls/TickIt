@@ -29,6 +29,11 @@ namespace TickIT.Controllers
             return View("AdminDashboard", tickets);
         }
 
+        public IActionResult Profile()
+        {
+            return View("AdminProfile");
+        }
+
         public IActionResult Employees()
         {
             var employees = _context.Users
