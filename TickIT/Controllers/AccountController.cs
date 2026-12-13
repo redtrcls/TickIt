@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
+﻿
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using TickIT.Data;
 using TickIT.Models;
-using System.Text.RegularExpressions;
 
 namespace TickIT.Controllers
 {
@@ -26,7 +26,8 @@ namespace TickIT.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToRoleDashboard(User.FindFirstValue(ClaimTypes.Role));
+                return RedirectToRoleDashboard(
+                    User.FindFirstValue(ClaimTypes.Role));
             }
 
             return View();
@@ -48,7 +49,9 @@ namespace TickIT.Controllers
 
             string loginInput = Email.Trim().ToLower();
 
-            var isHardcodedAdmin = loginInput == "admin" && Password == "admin";
+            var isHardcodedAdmin =
+                loginInput == "admin" && Password == "admin";
+
             User? user = isHardcodedAdmin
                 ? new User
                 {
@@ -126,8 +129,7 @@ namespace TickIT.Controllers
             return RedirectToAction("Landing", "Home");
         }
 
-
-        // Sends each role to its own dashboard: Admin, Technician, or (everyone else) Requester.
+        // Redirects users based on their role.
         private IActionResult RedirectToRoleDashboard(string? role)
         {
             if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
@@ -136,7 +138,7 @@ namespace TickIT.Controllers
             if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
                 return RedirectToAction("Dashboard", "Technician");
 
-            return RedirectToAction("Dashboard", "Requester");
+            return RedirectToAction("Dashboard", "Employee");
         }
     }
 }

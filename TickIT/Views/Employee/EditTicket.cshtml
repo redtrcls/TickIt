@@ -1,7 +1,7 @@
 ﻿@model SupportTicket
 
 @{
-    Layout = "~/Views/User/RequesterLayout.cshtml";
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Edit Ticket";
     ViewData["Subtitle"] = "You can edit a ticket until a technician is assigned to it.";
     ViewData["Active"] = "MyTickets";
@@ -9,7 +9,7 @@
     var categories = (ViewBag.Categories as IEnumerable<TicketCategory>) ?? Enumerable.Empty<TicketCategory>();
 }
 
-<a asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="back-link">
+<a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="back-link">
     <i class="bi bi-arrow-left"></i>
     Back to Ticket #@Model.TicketID
 </a>
@@ -23,7 +23,7 @@
         </div>
     </div>
 
-    <form asp-controller="Requester" asp-action="EditTicket" asp-route-id="@Model.TicketID" method="post" class="ticket-form">
+    <form asp-controller="Employee" asp-action="EditTicket" asp-route-id="@Model.TicketID" method="post" class="ticket-form">
 
         <div class="form-group full">
             <label for="subject">Subject <span class="required">*</span></label>
@@ -60,7 +60,7 @@
                 <i class="bi bi-check-lg"></i>
                 Save Changes
             </button>
-            <a asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="btn-cancel">Cancel</a>
+            <a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="btn-cancel">Cancel</a>
         </div>
 
     </form>

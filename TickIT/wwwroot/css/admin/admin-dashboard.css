@@ -1,5 +1,4 @@
-﻿
-/* GENERAL */
+﻿/* GENERAL */
 * {
     margin: 0;
     padding: 0;
@@ -61,17 +60,17 @@
     border-radius: 8px;
 }
 
-.admin-profile-item span {
-    display: block;
-    margin-bottom: 7px;
-    color: #8490A5;
-    font-size: 12px;
-}
+    .admin-profile-item span {
+        display: block;
+        margin-bottom: 7px;
+        color: #8490A5;
+        font-size: 12px;
+    }
 
-.admin-profile-item strong {
-    color: #F8FAFC;
-    font-size: 14px;
-}
+    .admin-profile-item strong {
+        color: #F8FAFC;
+        font-size: 14px;
+    }
 
 .admin-profile-status {
     color: #55D38A !important;
@@ -1037,3 +1036,228 @@ body {
         padding: 16px;
     }
 }
+
+
+/* ===== ACTION BUTTONS, STATUS PILLS, MESSAGES ===== */
+.table-action-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #7657E8;
+    border-radius: 8px;
+    background: transparent;
+    color: #B8A8FF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .table-action-button:hover {
+        background: #7657E8;
+        color: #FFFFFF;
+    }
+
+.status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background: rgba(76, 195, 138, 0.15);
+    color: #4CC38A;
+}
+
+.status-inactive {
+    background: rgba(227, 169, 59, 0.15);
+    color: #E3A93B;
+}
+
+.status-terminated {
+    background: rgba(240, 120, 120, 0.15);
+    color: #F07878;
+}
+
+.admin-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.admin-alert-success {
+    background: rgba(76, 195, 138, 0.15);
+    color: #4CC38A;
+}
+
+.admin-alert-error {
+    background: rgba(240, 120, 120, 0.15);
+    color: #F07878;
+}
+
+/* Terminate (inside the Edit pop-up) */
+.tickit-modal .terminate-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    padding: 10px 16px;
+    border: 1px solid #D34C4C;
+    border-radius: 8px;
+    background: transparent;
+    color: #F07878;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .tickit-modal .terminate-button:hover:not(:disabled) {
+        background: #D34C4C;
+        color: #FFFFFF;
+    }
+
+    .tickit-modal .terminate-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.terminate-confirm {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid #D34C4C;
+    border-radius: 8px;
+    background: rgba(211, 76, 76, 0.1);
+}
+
+    .terminate-confirm[hidden] {
+        display: none;
+    }
+
+    .terminate-confirm p {
+        margin: 0 0 12px;
+        color: #F4B4B4;
+        font-size: 13px;
+    }
+
+.terminate-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.terminate-confirm-button {
+    padding: 10px 16px;
+    border: 1px solid #D34C4C;
+    border-radius: 8px;
+    background: #D34C4C;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .terminate-confirm-button:hover {
+        background: #B83C3C;
+    }
+
+/* Keep line breaks in a ticket's description */
+.ticket-description p {
+    white-space: pre-line;
+}
+
+/* Technician availability shown in the Status column */
+.status-available {
+    background: rgba(76, 195, 138, 0.15);
+    color: #4CC38A;
+}
+
+.status-busy {
+    background: rgba(227, 169, 59, 0.15);
+    color: #E3A93B;
+}
+
+.status-unavailable {
+    background: rgba(132, 144, 165, 0.18);
+    color: #AAB4C5;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    color: #8490A5;
+    font-size: 11px;
+}
+
+.tickit-modal .reactivate-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    padding: 10px 16px;
+    border: 1px solid #4CC38A;
+    border-radius: 8px;
+    background: transparent;
+    color: #4CC38A;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .tickit-modal .reactivate-button[hidden] {
+        display: none;
+    }
+
+    .tickit-modal .reactivate-button:hover {
+        background: #4CC38A;
+        color: #0F1A2B;
+    }
+
+.tickit-modal .terminate-button[hidden] {
+    display: none;
+}
+
+/* Assign a technician (inside the ticket View pop-up) */
+.assign-form {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #273449;
+}
+
+    .assign-form[hidden] {
+        display: none;
+    }
+
+.assign-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .assign-row select {
+        flex: 1 1 220px;
+        min-width: 0;
+    }
+
+.tickit-modal .assign-row select {
+    padding: 10px 12px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0F1A2B;
+    color: #E2E8F0;
+    font-size: 13px;
+}
+
+.assign-note {
+    margin: 10px 0 0;
+    color: #E3A93B;
+    font-size: 12px;
+}
+
+    .assign-note[hidden] {
+        display: none;
+    }
