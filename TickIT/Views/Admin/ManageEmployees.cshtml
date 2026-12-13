@@ -135,6 +135,7 @@
                 <div class="modal-body">
                     <form asp-controller="Admin" asp-action="AddEmployee" method="post">
                         <div class="form-grid">
+                            @Html.AntiForgeryToken()
 
                             <div class="form-group">
                                 <label for="employeeName">Full Name</label>

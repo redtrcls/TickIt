@@ -272,10 +272,6 @@ namespace TickIT.Controllers
             return RedirectToAction("Landing", "Home");
         }
 
-        public IActionResult Profile()
-        {
-            return View();
-        }
 
         // Sends each role to its own dashboard: Admin, Technician, or (everyone else) Requester.
         private IActionResult RedirectToRoleDashboard(string? role)
