@@ -77,26 +77,26 @@
                                 </tr>
                             </thead>
 
-                        <tbody>
-                            @if (technicians.Count == 0)
-                            {
-                                <tr><td colspan="6" class="empty-table"><i class="bi bi-person-gear"></i><p>No technician records available.</p></td></tr>
-                            }
-                            else
-                            {
-                                foreach (var technician in technicians)
+                            <tbody>
+                                @if (technicians.Count == 0)
                                 {
-                                    <tr>
-                                        <td>@technician.User.FirstName @technician.User.LastName</td>
-                                        <td>@technician.User.Department</td>
-                                        <td>@technician.User.ContactNumber</td>
-                                        <td>@technician.User.Email</td>
-                                        <td>@technician.User.AccountStatus</td>
-                                        <td>—</td>
-                                    </tr>
+                                    <tr><td colspan="6" class="empty-table"><i class="bi bi-person-gear"></i><p>No technician records available.</p></td></tr>
                                 }
-                            }
-                        </tbody>
+                                else
+                                {
+                                    foreach (var technician in technicians)
+                                    {
+                                        <tr>
+                                            <td>@technician.User.FirstName @technician.User.LastName</td>
+                                            <td>@technician.User.Department</td>
+                                            <td>@technician.User.ContactNumber</td>
+                                            <td>@technician.User.Email</td>
+                                            <td>@technician.User.AccountStatus</td>
+                                            <td>—</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -122,6 +122,7 @@
                 <div class="modal-body">
                     <form asp-controller="Admin" asp-action="AddTechnician" method="post">
                         <div class="form-grid">
+                            @Html.AntiForgeryToken()
 
                             <div class="form-group">
                                 <label for="technicianName">Full Name</label>

@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
@@ -7,6 +8,7 @@ using TickIT.Models;
 
 namespace TickIT.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly TickITDbContext _context;
@@ -36,9 +38,7 @@ namespace TickIT.Controllers
             )?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
-            {
-                return Unauthorized();
-            }
+                return Challenge();
 
             var admin = await _context.Users
                 .AsNoTracking()
@@ -47,21 +47,20 @@ namespace TickIT.Controllers
                     user.Role == "Admin");
 
             if (admin == null)
-            {
                 return NotFound("Administrator account not found.");
-            }
 
             return View("AdminProfile", admin);
         }
 
-
-        public IActionResult Employees()
+        public async Task<IActionResult> Employees()
         {
-            var employees = _context.Users
+            var employees = await _context.Users
                 .AsNoTracking()
-                .Where(user => user.Role != "Technician" && user.Role != "Admin")
+                .Where(user =>
+                    user.Role != "Technician" &&
+                    user.Role != "Admin")
                 .OrderBy(user => user.LastName)
-                .ToList();
+                .ToListAsync();
 
             return View("ManageEmployees", employees);
         }
@@ -76,7 +75,6 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageTechnicians.cshtml", technicians);
         }
-       
         public IActionResult Tickets()
         {
             var tickets = _context.SupportTickets
@@ -125,53 +123,111 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Categories));
         }
 
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(
-            string firstName,
-            string lastName,
+            string fullName,
             string email,
             string contactNumber,
             string department,
             string password,
-            string status = "Active")
+            string? role = "user",
+            string? status = "Active")
         {
-            if (firstName is null && lastName is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            var name = SplitName(fullName);
+            var normalizedEmail = email?.Trim().ToLowerInvariant() ?? "";
+
+            string normalizedRole;
+
+            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+                normalizedRole = "Admin";
+            else if (string.Equals(role, "user", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(role, "Employee", StringComparison.OrdinalIgnoreCase))
+                normalizedRole = "user";
+            else
+                normalizedRole = "";
+
+            string? error = null;
+
+            if (name == null)
+                error = "Please enter your first and last name.";
+            else if (string.IsNullOrWhiteSpace(normalizedEmail))
+                error = "Email is required.";
+            else if (string.IsNullOrWhiteSpace(password))
+                error = "Password is required.";
+            else if (password.Length < 8)
+                error = "Password must contain at least 8 characters.";
+            else if (normalizedRole == "")
+                error = "Invalid account role.";
+            else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
+                         .IsValid(normalizedEmail))
+                error = "Please enter a valid email address.";
+            else if (await _context.Users.AnyAsync(user =>
+                         user.Email.ToLower() == normalizedEmail ||
+                         user.Username.ToLower() == normalizedEmail))
+                error = "An account with this email or username already exists.";
+
+            if (error != null)
             {
-                ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
-                return View();
+                TempData["Error"] = error;
+                return RedirectToAction(nameof(Employees));
             }
 
-            var user = new User
+            var newUser = new User
             {
-                FirstName = firstName.Trim(),
-                LastName = lastName.Trim(),
-                Username = email.Trim().ToLowerInvariant(),
-                Email = email.Trim().ToLowerInvariant(),
+                FirstName = name.Value.FirstName,
+                LastName = name.Value.LastName,
+                Username = normalizedEmail,
+                Email = normalizedEmail,
                 ContactNumber = contactNumber?.Trim() ?? "",
-                Department = department?.Trim() ?? "General",
-                Role = "user",
-                AccountStatus = status.ToLowerInvariant()
+                Department = string.IsNullOrWhiteSpace(department)
+                    ? "General"
+                    : department.Trim(),
+                Role = normalizedRole,
+                AccountStatus = string.Equals(
+                    status, "Active", StringComparison.OrdinalIgnoreCase)
+                        ? "active"
+                        : "inactive"
             };
-            user.PasswordHash = PasswordHasher.HashPassword(user, password);
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Employees));
+            newUser.PasswordHash =
+                PasswordHasher.HashPassword(newUser, password);
+
+            try
+            {
+                _context.Users.Add(newUser);
+
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "Employee successfully added to the database!";
+
+                return RedirectToAction(nameof(Employees));
+            }
+            catch (DbUpdateException ex)
+            {
+                _context.ChangeTracker.Clear();
+
+                TempData["Error"] =
+                    "Database error: " + ex.GetBaseException().Message;
+
+                return RedirectToAction(nameof(Employees));
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddTechnician(
-            string firstName,
-            string lastName,
+            string fullName,
             string email,
             string contactNumber,
             string department,
             string password,
             string status = "Active")
         {
-            if (firstName is null && lastName is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            var name = SplitName(fullName);
+            if (name is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
                 return View();
@@ -179,8 +235,8 @@ namespace TickIT.Controllers
 
             var user = new User
             {
-                FirstName = firstName.Trim(),
-                LastName = lastName.Trim(),
+                FirstName = name.Value.FirstName,
+                LastName = name.Value.LastName,
                 Username = email.Trim().ToLowerInvariant(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
@@ -200,6 +256,14 @@ namespace TickIT.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Technicians));
+        }
+
+        private static (string FirstName, string LastName)? SplitName(string? fullName)
+        {
+            var parts = fullName?.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return parts is { Length: >= 2 }
+                ? (parts[0], string.Join(' ', parts.Skip(1)))
+                : null;
         }
     }
 }
