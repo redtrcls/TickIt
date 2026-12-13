@@ -165,11 +165,8 @@ namespace TickIT.Controllers
                          .IsValid(normalizedEmail))
                 error = "Please enter a valid email address.";
             else if (await _context.Users.AnyAsync(user =>
-                         user.Email.ToLower() == normalizedEmail ||
-                         user.Username.ToLower() == normalizedEmail))
-                error = "An account with this email or username already exists.";
-
-            if (error != null)
+                         user.Email.ToLower() == normalizedEmail))
+                error = "An account with this email already exists.";
             {
                 TempData["Error"] = error;
                 return RedirectToAction(nameof(Employees));
@@ -179,7 +176,6 @@ namespace TickIT.Controllers
             {
                 FirstName = name.Value.FirstName,
                 LastName = name.Value.LastName,
-                Username = normalizedEmail,
                 Email = normalizedEmail,
                 ContactNumber = contactNumber?.Trim() ?? "",
                 Department = string.IsNullOrWhiteSpace(department)
@@ -195,8 +191,6 @@ namespace TickIT.Controllers
             newUser.PasswordHash =
                 PasswordHasher.HashPassword(newUser, password);
 
-            try
-            {
                 _context.Users.Add(newUser);
 
                 await _context.SaveChangesAsync();
@@ -204,16 +198,6 @@ namespace TickIT.Controllers
                 TempData["Success"] = "Employee successfully added to the database!";
 
                 return RedirectToAction(nameof(Employees));
-            }
-            catch (DbUpdateException ex)
-            {
-                _context.ChangeTracker.Clear();
-
-                TempData["Error"] =
-                    "Database error: " + ex.GetBaseException().Message;
-
-                return RedirectToAction(nameof(Employees));
-            }
         }
 
         [HttpPost]
@@ -237,7 +221,6 @@ namespace TickIT.Controllers
             {
                 FirstName = name.Value.FirstName,
                 LastName = name.Value.LastName,
-                Username = email.Trim().ToLowerInvariant(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
                 Department = department?.Trim() ?? "IT Department",
