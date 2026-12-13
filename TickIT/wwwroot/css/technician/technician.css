@@ -1,0 +1,2061 @@
+﻿/* ==========================================================================
+   TickIT - Technician stylesheet (one file for every Technician page)
+
+   Each page sets a class on its <body>:
+       <body class="tech-page page-dashboard">
+   Rules for a single page are scoped with that page class (.page-dashboard,
+   .page-assigned, .page-details, .page-availability, .page-profile), so pages
+   that use the same class names with different values cannot clash.
+   The shared sidebar (Views/Shared/Technician/_TechnicianSidebar.cshtml) is
+   styled in the last section with the .tech-page class.
+   ========================================================================== */
+
+/* ===== GLOBAL ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   PAGE: Dashboard  (body.page-dashboard)
+   ========================================================================== */
+
+body.page-dashboard {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.page-dashboard .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-dashboard .sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.page-dashboard .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-dashboard .brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.page-dashboard .menu-label,
+.page-dashboard .account-label {
+    color: #A99BC5;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin: 0 0 12px 12px;
+}
+
+.page-dashboard .account-label {
+    margin-top: 35px;
+}
+
+.page-dashboard .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #D6CDE7;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+    .page-dashboard .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .page-dashboard .sidebar .nav-link:hover,
+    .page-dashboard .sidebar .nav-link.active {
+        background: #493278;
+        color: white;
+    }
+
+.page-dashboard .sidebar-bottom {
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.page-dashboard .sidebar .logout {
+    color: #D6CDE7;
+}
+
+.page-dashboard .main-content {
+    flex: 1;
+    padding: 30px 38px;
+    min-width: 0;
+}
+
+.page-dashboard .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+    .page-dashboard .topbar h1 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .page-dashboard .topbar p {
+        color: #898394;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.page-dashboard .profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.page-dashboard .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.page-dashboard .profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .page-dashboard .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+.page-dashboard .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.page-dashboard .stat-card {
+    background: white;
+    border-radius: 11px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .page-dashboard .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(40, 25, 70, 0.08);
+    }
+
+.page-dashboard .stat-info p {
+    color: #777184;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.page-dashboard .stat-info h3 {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.page-dashboard .stat-info small {
+    color: #A09AAA;
+    font-size: 10px;
+}
+
+.page-dashboard .stat-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.page-dashboard .purple-icon {
+    background: #E9E1FA;
+    color: #6846A5;
+}
+
+.page-dashboard .violet-icon {
+    background: #F0E8FA;
+    color: #8A55B5;
+}
+
+.page-dashboard .amber-icon {
+    background: #FFF2DD;
+    color: #D69A36;
+}
+
+.page-dashboard .green-icon {
+    background: #E4F4E9;
+    color: #39945D;
+}
+
+.page-dashboard .recent-tickets {
+    background: white;
+    border-radius: 11px;
+    padding: 23px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+}
+
+.page-dashboard .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+    .page-dashboard .section-heading h4 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .page-dashboard .section-heading p {
+        color: #898394;
+        font-size: 12px;
+        margin: 0;
+    }
+
+.page-dashboard .view-all {
+    color: #6846A5;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .page-dashboard .view-all:hover {
+        color: #2E1A5B;
+    }
+
+.page-dashboard .table-responsive {
+    overflow-x: auto;
+}
+
+.page-dashboard .tickets-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .page-dashboard .tickets-table th {
+        color: #898394;
+        background: #FAF9FC;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: left;
+        padding: 13px 15px;
+        white-space: nowrap;
+    }
+
+    .page-dashboard .tickets-table td {
+        padding: 0;
+        border-bottom: 1px solid #F0EDF4;
+    }
+
+.page-dashboard .empty-state {
+    text-align: center;
+    padding: 55px 15px;
+}
+
+    .page-dashboard .empty-state i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #F1ECFA;
+        color: #6846A5;
+        font-size: 23px;
+        margin-bottom: 13px;
+    }
+
+    .page-dashboard .empty-state h5 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .page-dashboard .empty-state p {
+        color: #96909F;
+        font-size: 12px;
+        margin: 0;
+    }
+
+.page-dashboard .dashboard-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+    .page-dashboard .dashboard-footer p {
+        color: #A09AAA;
+        font-size: 11px;
+        margin: 0;
+    }
+
+@media (max-width: 1100px) {
+    .page-dashboard .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-dashboard .sidebar {
+        width: 190px;
+        padding: 22px 12px;
+    }
+
+    .page-dashboard .main-content {
+        padding: 25px 20px;
+    }
+
+    .page-dashboard .stats-grid {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-dashboard .app-container {
+        flex-direction: column;
+    }
+
+    .page-dashboard .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .page-dashboard .brand {
+        margin-bottom: 20px;
+    }
+
+    .page-dashboard .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .page-dashboard .topbar {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .page-dashboard .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-dashboard .recent-tickets {
+        padding: 16px;
+    }
+}
+
+/* ==========================================================================
+   PAGE: Assigned Tickets  (body.page-assigned)
+   ========================================================================== */
+
+body.page-assigned {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.page-assigned .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-assigned .sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.page-assigned .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-assigned .brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.page-assigned .sidebar-menu {
+    flex: 1;
+}
+
+.page-assigned .menu-label {
+    margin: 0 12px 12px;
+    color: #B9A9D7;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.page-assigned .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 7px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #D7CDE8;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+    .page-assigned .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .page-assigned .sidebar .nav-link:hover,
+    .page-assigned .sidebar .nav-link.active {
+        background: #6846A5;
+        color: #FFFFFF;
+    }
+
+.page-assigned .account-label {
+    margin-top: 35px;
+}
+
+.page-assigned .sidebar-bottom {
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.page-assigned .sidebar .logout {
+    color: #D6CDE7;
+}
+
+.page-assigned .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 38px;
+}
+
+.page-assigned .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+}
+
+.page-assigned .page-heading h1 {
+    margin-bottom: 6px;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.page-assigned .page-heading p {
+    margin: 0;
+    color: #858092;
+    font-size: 14px;
+}
+
+.page-assigned .profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.page-assigned .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.page-assigned .profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .page-assigned .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+.page-assigned .tickets-section {
+    padding: 25px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(35, 25, 60, 0.04);
+}
+
+.page-assigned .section-heading {
+    margin-bottom: 24px;
+}
+
+    .page-assigned .section-heading h2 {
+        margin-bottom: 5px;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .page-assigned .section-heading p {
+        margin: 0;
+        color: #858092;
+        font-size: 13px;
+    }
+
+.page-assigned .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.page-assigned .tickets-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .page-assigned .tickets-table th {
+        padding: 14px 12px;
+        background: #F8F7FB;
+        color: #777184;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .page-assigned .tickets-table td {
+        padding: 12px;
+        border-bottom: 1px solid #F0EEF4;
+        font-size: 13px;
+    }
+
+.page-assigned .empty-state {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.page-assigned .empty-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #F0EBFA;
+    color: #6846A5;
+    font-size: 24px;
+}
+
+.page-assigned .empty-state h3 {
+    margin-bottom: 7px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.page-assigned .empty-state p {
+    margin: 0;
+    color: #858092;
+    font-size: 13px;
+}
+
+.page-assigned .dashboard-footer {
+    margin-top: 25px;
+    color: #9691A1;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .page-assigned .sidebar {
+        width: 190px;
+    }
+
+    .page-assigned .main-content {
+        padding: 25px 20px;
+    }
+
+    .page-assigned .topbar {
+        align-items: flex-start;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-assigned .app-container {
+        flex-direction: column;
+    }
+
+    .page-assigned .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .page-assigned .brand {
+        margin-bottom: 25px;
+    }
+
+    .page-assigned .sidebar-menu {
+        flex: none;
+    }
+
+    .page-assigned .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .page-assigned .main-content {
+        padding: 22px 15px;
+    }
+
+    .page-assigned .topbar {
+        flex-direction: column;
+    }
+
+    .page-assigned .tickets-section {
+        padding: 18px;
+    }
+}
+
+/* ==========================================================================
+   PAGE: Ticket Details  (body.page-details)
+   ========================================================================== */
+
+body.page-details {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.page-details .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-details .sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.page-details .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-details .brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.page-details .sidebar-menu {
+    flex: 1;
+}
+
+.page-details .menu-label {
+    margin: 0 12px 12px;
+    color: #B9A9D7;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.page-details .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 7px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #D7CDE8;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+    .page-details .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .page-details .sidebar .nav-link:hover,
+    .page-details .sidebar .nav-link.active {
+        background: #6846A5;
+        color: #FFFFFF;
+    }
+
+.page-details .account-label {
+    margin-top: 35px;
+}
+
+.page-details .sidebar-bottom {
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.page-details .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 38px;
+}
+
+.page-details .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.page-details .page-heading h1 {
+    margin-bottom: 6px;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.page-details .page-heading p {
+    margin: 0;
+    color: #858092;
+    font-size: 14px;
+}
+
+.page-details .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.page-details .user-avatar {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    font-weight: 700;
+}
+
+.page-details .user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.page-details .user-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.page-details .user-role {
+    color: #858092;
+    font-size: 12px;
+}
+
+.page-details .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #6846A5;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .page-details .back-link:hover {
+        color: #2E1A5B;
+    }
+
+.page-details .ticket-overview {
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(35, 25, 60, 0.04);
+}
+
+.page-details .ticket-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.page-details .ticket-id {
+    color: #858092;
+    font-size: 12px;
+}
+
+.page-details .ticket-heading h2 {
+    margin: 8px 0 5px;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.page-details .ticket-heading p {
+    margin: 0;
+    color: #858092;
+    font-size: 12px;
+}
+
+.page-details .status-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #F0EDF5;
+    color: #6846A5;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.page-details .ticket-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding-top: 20px;
+    margin-top: 22px;
+    border-top: 1px solid #F0EEF4;
+}
+
+.page-details .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .page-details .meta-item span {
+        color: #858092;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .page-details .meta-item strong {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+.page-details .details-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.page-details .left-column,
+.page-details .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.page-details .content-card {
+    padding: 22px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(35, 25, 60, 0.04);
+}
+
+    .page-details .content-card h3 {
+        margin-bottom: 18px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.page-details .description-placeholder {
+    margin: 0;
+    color: #858092;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.page-details .empty-updates {
+    padding: 25px 10px;
+    text-align: center;
+}
+
+    .page-details .empty-updates i {
+        color: #A99BC5;
+        font-size: 28px;
+    }
+
+    .page-details .empty-updates h4 {
+        margin: 10px 0 5px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .page-details .empty-updates p {
+        margin: 0;
+        color: #858092;
+        font-size: 12px;
+    }
+
+.page-details .requester-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #F0EEF4;
+}
+
+.page-details .requester-avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    font-weight: 700;
+}
+
+.page-details .requester-info div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.page-details .requester-info strong {
+    font-size: 13px;
+}
+
+.page-details .requester-info span {
+    color: #858092;
+    font-size: 11px;
+}
+
+.page-details .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+    .page-details .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .page-details .info-row span {
+        color: #858092;
+        font-size: 11px;
+    }
+
+    .page-details .info-row strong {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+.page-details .content-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.page-details .content-card select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #E5E1EC;
+    border-radius: 7px;
+    background: #F8F7FB;
+    color: #858092;
+    font-size: 12px;
+}
+
+.page-details .update-button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #6846A5;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.page-details .update-note {
+    margin: 10px 0 0;
+    color: #858092;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.page-details .dashboard-footer {
+    margin-top: 25px;
+    color: #9691A1;
+    font-size: 12px;
+}
+
+@media (max-width: 992px) {
+    .page-details .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-details .sidebar {
+        width: 190px;
+    }
+
+    .page-details .main-content {
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-details .app-container {
+        flex-direction: column;
+    }
+
+    .page-details .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .page-details .brand {
+        margin-bottom: 25px;
+    }
+
+    .page-details .sidebar-menu {
+        flex: none;
+    }
+
+    .page-details .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .page-details .main-content {
+        padding: 22px 15px;
+    }
+
+    .page-details .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .page-details .ticket-heading {
+        flex-direction: column;
+    }
+
+    .page-details .ticket-meta {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .page-details .ticket-overview,
+    .page-details .content-card {
+        padding: 18px;
+    }
+}
+
+/* ==========================================================================
+   PAGE: My Availability  (body.page-availability)
+   ========================================================================== */
+
+body.page-availability {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.page-availability .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-availability .sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.page-availability .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-availability .brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.page-availability .sidebar-menu {
+    flex: 1;
+}
+
+.page-availability .menu-label {
+    margin: 0 12px 12px;
+    color: #B9A9D7;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.page-availability .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 7px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #D7CDE8;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+    .page-availability .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .page-availability .sidebar .nav-link:hover,
+    .page-availability .sidebar .nav-link.active {
+        background: #6846A5;
+        color: #FFFFFF;
+    }
+
+.page-availability .account-label {
+    margin-top: 35px;
+}
+
+.page-availability .sidebar-bottom {
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.page-availability .sidebar .logout {
+    color: #D6CDE7;
+}
+
+.page-availability .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 38px;
+}
+
+.page-availability .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+}
+
+.page-availability .page-heading h1 {
+    margin-bottom: 6px;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.page-availability .page-heading p {
+    margin: 0;
+    color: #858092;
+    font-size: 14px;
+}
+
+.page-availability .profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.page-availability .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.page-availability .profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .page-availability .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+.page-availability .availability-section {
+    max-width: 900px;
+    padding: 28px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(35, 25, 60, 0.04);
+}
+
+.page-availability .section-heading {
+    margin-bottom: 25px;
+}
+
+    .page-availability .section-heading h2 {
+        margin-bottom: 5px;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .page-availability .section-heading p {
+        margin: 0;
+        color: #858092;
+        font-size: 13px;
+    }
+
+.page-availability .current-status {
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #EAE7F0;
+    border-radius: 10px;
+    background: #FAF9FC;
+}
+
+.page-availability .status-label {
+    color: #858092;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+}
+
+.page-availability .status-display {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 12px 0 7px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.page-availability .status-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #A5A0AE;
+}
+
+.page-availability .current-status p {
+    margin: 0;
+    color: #858092;
+    font-size: 13px;
+}
+
+.page-availability .status-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.page-availability .status-option {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid #EAE7F0;
+    border-radius: 10px;
+}
+
+.page-availability .option-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    font-size: 19px;
+}
+
+.page-availability .available-icon {
+    background: #E5F5EB;
+    color: #269653;
+}
+
+.page-availability .busy-icon {
+    background: #FFF3DC;
+    color: #C58A22;
+}
+
+.page-availability .unavailable-icon {
+    background: #FCE9E9;
+    color: #D34C4C;
+}
+
+.page-availability .option-details {
+    flex: 1;
+}
+
+    .page-availability .option-details h3 {
+        margin-bottom: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .page-availability .option-details p {
+        margin: 0;
+        color: #858092;
+        font-size: 12px;
+    }
+
+.page-availability .status-tag {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.page-availability .available-tag {
+    background: #E5F5EB;
+    color: #269653;
+}
+
+.page-availability .busy-tag {
+    background: #FFF3DC;
+    color: #B77B13;
+}
+
+.page-availability .unavailable-tag {
+    background: #FCE9E9;
+    color: #C74343;
+}
+
+.page-availability .availability-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 22px;
+    border-radius: 8px;
+    background: #F4F0FB;
+    color: #6846A5;
+}
+
+    .page-availability .availability-note i {
+        font-size: 16px;
+    }
+
+    .page-availability .availability-note p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+.page-availability .availability-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.page-availability .save-button {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #6846A5;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .page-availability .save-button:hover {
+        background: #593A91;
+    }
+
+.page-availability .save-hint {
+    color: #858092;
+    font-size: 11px;
+}
+
+.page-availability .dashboard-footer {
+    margin-top: 25px;
+    color: #9691A1;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .page-availability .sidebar {
+        width: 190px;
+    }
+
+    .page-availability .main-content {
+        padding: 25px 20px;
+    }
+
+    .page-availability .topbar {
+        align-items: flex-start;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-availability .app-container {
+        flex-direction: column;
+    }
+
+    .page-availability .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .page-availability .brand {
+        margin-bottom: 25px;
+    }
+
+    .page-availability .sidebar-menu {
+        flex: none;
+    }
+
+    .page-availability .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .page-availability .main-content {
+        padding: 22px 15px;
+    }
+
+    .page-availability .topbar {
+        flex-direction: column;
+    }
+
+    .page-availability .availability-section {
+        padding: 18px;
+    }
+
+    .page-availability .status-option {
+        flex-wrap: wrap;
+    }
+
+    .page-availability .status-tag {
+        margin-left: 57px;
+    }
+}
+
+.page-availability .status-option {
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .page-availability .status-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .page-availability .status-option:focus-within {
+        outline: 2px solid #6846A5;
+        outline-offset: 2px;
+    }
+
+    .page-availability .status-option.option-available:hover,
+    .page-availability .status-option.option-available.selected {
+        border-color: #269653;
+    }
+
+    .page-availability .status-option.option-busy:hover,
+    .page-availability .status-option.option-busy.selected {
+        border-color: #C58A22;
+    }
+
+    .page-availability .status-option.option-unavailable:hover,
+    .page-availability .status-option.option-unavailable.selected {
+        border-color: #D34C4C;
+    }
+
+    .page-availability .status-option.option-available.selected {
+        background: #F1FAF4;
+    }
+
+    .page-availability .status-option.option-busy.selected {
+        background: #FFF9EC;
+    }
+
+    .page-availability .status-option.option-unavailable.selected {
+        background: #FEF3F3;
+    }
+
+.page-availability .current-status {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .page-availability .current-status.available {
+        border-color: #269653;
+        background: #E5F5EB;
+    }
+
+        .page-availability .current-status.available .status-display {
+            color: #1F7A42;
+        }
+
+    .page-availability .current-status.busy {
+        border-color: #C58A22;
+        background: #FFF3DC;
+    }
+
+        .page-availability .current-status.busy .status-display {
+            color: #9A6A12;
+        }
+
+    .page-availability .current-status.unavailable {
+        border-color: #D34C4C;
+        background: #FCE9E9;
+    }
+
+        .page-availability .current-status.unavailable .status-display {
+            color: #B33A3A;
+        }
+
+.page-availability .status-indicator.available {
+    background: #269653;
+}
+
+.page-availability .status-indicator.busy {
+    background: #C58A22;
+}
+
+.page-availability .status-indicator.unavailable {
+    background: #D34C4C;
+}
+
+.page-availability .availability-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.page-availability .availability-alert-success {
+    background: #E5F5EB;
+    color: #269653;
+}
+
+.page-availability .availability-alert-error {
+    background: #FCE9E9;
+    color: #C74343;
+}
+
+/* ==========================================================================
+   PAGE: My Profile  (body.page-profile)
+   ========================================================================== */
+
+body.page-profile {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F3F4F8;
+    color: #29233A;
+}
+
+.page-profile .app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-profile .sidebar {
+    width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #2E1A5B;
+    color: #FFFFFF;
+}
+
+.page-profile .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 48px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-profile .brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #6846A5;
+    font-size: 20px;
+}
+
+.page-profile .menu-label,
+.page-profile .account-label {
+    color: #B9ACD3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin: 0 0 12px 12px;
+}
+
+.page-profile .account-label {
+    margin-top: 35px;
+}
+
+.page-profile .sidebar-menu {
+    flex: 1;
+}
+
+.page-profile .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #D5CDE5;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+    .page-profile .sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+    .page-profile .sidebar .nav-link:hover,
+    .page-profile .sidebar .nav-link.active {
+        background: #6846A5;
+        color: white;
+    }
+
+.page-profile .sidebar-bottom {
+    position: fixed;
+    left: 18px;
+    bottom: 25px;
+    width: 209px;
+}
+
+.page-profile .sidebar .logout {
+    color: #D6CDE7;
+}
+
+.page-profile .main-content {
+    flex: 1;
+    padding: 32px 38px;
+    min-width: 0;
+}
+
+.page-profile .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+    .page-profile .topbar h1 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .page-profile .topbar p {
+        color: #898394;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.page-profile .profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.page-profile .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.page-profile .profile-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+    .page-profile .profile-name span {
+        color: #898394;
+        font-size: 11px;
+    }
+
+.page-profile .profile-content {
+    max-width: 950px;
+}
+
+.page-profile .profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.page-profile .profile-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: #E9E1FA;
+    color: #6846A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.page-profile .profile-heading h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.page-profile .profile-heading p {
+    color: #898394;
+    font-size: 12px;
+    margin: 0;
+}
+
+.page-profile .profile-card {
+    background: white;
+    border-radius: 11px;
+    padding: 26px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+}
+
+.page-profile .card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #F0EDF4;
+}
+
+    .page-profile .card-heading h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+.page-profile .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F0E8FA;
+    color: #6846A5;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.page-profile .details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 30px;
+}
+
+.page-profile .detail-item label {
+    display: block;
+    color: #898394;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.page-profile .detail-value {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 13px;
+    background: #FAF9FC;
+    border: 1px solid #F0EDF4;
+    border-radius: 8px;
+    color: #777184;
+    font-size: 13px;
+}
+
+    .page-profile .detail-value i {
+        color: #6846A5;
+        font-size: 16px;
+    }
+
+.page-profile .account-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding: 16px;
+    background: #FAF9FC;
+    border-radius: 8px;
+}
+
+    .page-profile .account-information div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #777184;
+        font-size: 12px;
+    }
+
+    .page-profile .account-information i {
+        color: #6846A5;
+        font-size: 16px;
+    }
+
+    .page-profile .account-information strong {
+        color: #6846A5;
+        font-size: 12px;
+    }
+
+.page-profile .profile-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+    .page-profile .profile-footer p {
+        color: #A09AAA;
+        font-size: 11px;
+        margin: 0;
+    }
+
+@media (max-width: 768px) {
+    .page-profile .sidebar {
+        width: 190px;
+        padding: 22px 12px;
+    }
+
+    .page-profile .main-content {
+        padding: 25px 20px;
+    }
+
+    .page-profile .profile-card {
+        padding: 20px;
+    }
+
+    .page-profile .details-grid {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-profile .app-container {
+        flex-direction: column;
+    }
+
+    .page-profile .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .page-profile .brand {
+        margin-bottom: 20px;
+    }
+
+    .page-profile .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .page-profile .topbar {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .page-profile .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-profile .profile-card {
+        padding: 17px;
+    }
+
+    .page-profile .card-heading {
+        gap: 10px;
+    }
+}
+
+/* ==========================================================================
+   SHARED SIDEBAR  (all Technician pages, body.tech-page)
+   Fixed to the screen like the Admin sidebar, Logout pinned to the bottom.
+   ========================================================================== */
+
+.tech-page .app-container > .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.tech-page .app-container > .main-content {
+    margin-left: 245px;
+}
+
+.tech-page .sidebar .sidebar-menu {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.tech-page .sidebar .sidebar-bottom {
+    position: static;
+    width: auto;
+    margin-top: auto;
+}
+
+.tech-page .sidebar .logout-form {
+    margin: 0;
+}
+
+.tech-page .sidebar button.nav-link {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .tech-page .app-container > .sidebar {
+        width: 190px;
+    }
+
+    .tech-page .app-container > .main-content {
+        margin-left: 190px;
+    }
+}
+
+@media (max-width: 576px) {
+    .tech-page .app-container > .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    .tech-page .app-container > .main-content {
+        margin-left: 0;
+    }
+
+    .tech-page .sidebar .sidebar-menu {
+        flex: none;
+        overflow: visible;
+    }
+
+    .tech-page .sidebar .sidebar-bottom {
+        margin-top: 15px;
+    }
+}

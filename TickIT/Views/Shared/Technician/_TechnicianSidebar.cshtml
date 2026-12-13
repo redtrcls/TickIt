@@ -32,16 +32,19 @@
             <span>My Availability</span>
         </a>
 
-        <p class="menu-label account-label">ACCOUNT</p>
+       
+    </div>
+
+    <div class="sidebar-bottom">
+
+         <p class="menu-label account-label">ACCOUNT</p>
 
         <a href="/Technician/Profile"
            class="nav-link @(currentPage == "Profile" ? "active" : "")">
             <i class="bi bi-person"></i>
             <span>My Profile</span>
         </a>
-    </div>
 
-    <div class="sidebar-bottom">
         <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
             <button type="submit" class="nav-link logout">
                 <i class="bi bi-box-arrow-left"></i>

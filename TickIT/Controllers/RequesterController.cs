@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
-using TickIT.Services;
 
 namespace TickIT.Controllers
 {
@@ -14,12 +13,9 @@ namespace TickIT.Controllers
         private static readonly string[] ValidPriorities = { "Low", "Medium", "High" };
 
         private readonly TickITDbContext _context;
-        private const int DemoRequesterId = 1;
-        private readonly InMemoryUserStore _userStore;
 
-        public RequesterController(InMemoryUserStore userStore, TickITDbContext context)
+        public RequesterController(TickITDbContext context)
         {
-            _userStore = userStore;
             _context = context;
         }
 
@@ -216,10 +212,18 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
-        public IActionResult Profile()
+        public async Task<IActionResult> Profile()
         {
-            var user = _userStore.GetRequester(DemoRequesterId);
-            return View("~/Views/User/UserProfile.cshtml", user);
+            if (CurrentUserId is not int userId) return Challenge();
+
+            // The logged-in user's own record, not a fixed demo user.
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.UserID == userId);
+
+            return user is null
+                ? NotFound()
+                : View("~/Views/User/UserProfile.cshtml", user);
         }
     }
 }
