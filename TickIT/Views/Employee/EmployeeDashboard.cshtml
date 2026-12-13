@@ -2,7 +2,7 @@
 
 @{
     var tickets = Model ?? Array.Empty<SupportTicket>();
-    Layout = "~/Views/User/RequesterLayout.cshtml";
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Dashboard";
     ViewData["Subtitle"] = "View your submitted tickets and request new support.";
     ViewData["Active"] = "Dashboard";
@@ -69,7 +69,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <form asp-controller="Requester" asp-action="SubmitTicket" method="post" class="ticket-form">
+            <form asp-controller="Employee" asp-action="SubmitTicket" method="post" class="ticket-form">
                 <div class="modal-body">
                     <div class="form-group full">
                         <label for="modalSubject">Subject <span class="required">*</span></label>
@@ -178,7 +178,7 @@
                             <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
                             <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
                             <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
-                            <td><a asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@ticket.TicketID">View</a></td>
+                            <td><a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@ticket.TicketID">View</a></td>
                         </tr>
                     }
                 }

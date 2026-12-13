@@ -1,5 +1,5 @@
 ﻿@{
-    Layout = "~/Views/User/RequesterLayout.cshtml";
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Submit Ticket";
     ViewData["Subtitle"] = "Describe your issue and our IT team will take it from there.";
     ViewData["Active"] = "SubmitTicket";
@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    <form asp-controller="Requester" asp-action="SubmitTicket" method="post" class="ticket-form">
+    <form asp-controller="Employee" asp-action="SubmitTicket" method="post" class="ticket-form">
 
         <div class="form-group full">
             <label for="subject">Subject <span class="required">*</span></label>
@@ -62,7 +62,7 @@
                 <i class="bi bi-send"></i>
                 Submit Ticket
             </button>
-            <a asp-controller="Requester" asp-action="Dashboard" class="btn-cancel">Cancel</a>
+            <a asp-controller="Employee" asp-action="Dashboard" class="btn-cancel">Cancel</a>
         </div>
 
     </form>

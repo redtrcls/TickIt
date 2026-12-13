@@ -1,7 +1,7 @@
 ﻿@model IEnumerable<TickIT.Models.SupportTicket>
 
 @{
-    Layout = "~/Views/User/RequesterLayout.cshtml";
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "My Tickets";
     ViewData["Subtitle"] = "View and monitor your submitted support requests.";
     ViewData["Active"] = "MyTickets";
@@ -90,7 +90,7 @@
             <h3>No tickets yet</h3>
             <p>
                 You haven't submitted any support requests.
-                <a asp-controller="Requester" asp-action="Dashboard">Submit one from your dashboard.</a>
+                <a asp-controller="Employee" asp-action="Dashboard">Submit one from your dashboard.</a>
             </p>
         </div>
     }
@@ -148,7 +148,7 @@
                                 <td><span class="priority-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
                                 <td><span class="status-@StatusClass(t.Status)">@t.Status</span></td>
                                 <td>@t.DateSubmitted.ToString("MMM d, yyyy")</td>
-                                <td><a asp-controller="Requester" asp-action="TicketDetails" asp-route-id="@t.TicketID">View</a></td>
+                                <td><a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@t.TicketID">View</a></td>
                             </tr>
                         }
                     </tbody>
