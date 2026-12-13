@@ -17,33 +17,27 @@
                 Your one-stop platform for IT support. Create a support ticket,
                 track your request, and get help faster.
             </p>
+
             <div class="hero-buttons load" style="--d:480ms">
-                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Get Started <span aria-hidden="true">&rarr;</span></a>
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
+                    Get Started <span aria-hidden="true">&rarr;</span>
+                </a>
                 <a class="btn btn-outline btn-lg" href="#features">Learn More</a>
             </div>
         </div>
 
-
-
-
         <div class="hero-art load-art" aria-hidden="true">
             <svg viewBox="0 0 520 380" role="img">
-                <!-- background blob -->
                 <path class="blob" d="M90 90C130 20 260 10 350 40c90 30 150 90 150 170 0 80-90 120-190 120S60 330 40 250C25 190 60 140 90 90z" fill="#e6dff8" />
 
-                <!-- sparks -->
                 <g stroke="#5b2fb0" stroke-width="5" stroke-linecap="round">
                     <line class="spark s1" x1="388" y1="38" x2="394" y2="62" />
                     <line class="spark s2" x1="415" y1="55" x2="432" y2="40" />
                     <line class="spark s3" x1="425" y1="82" x2="450" y2="80" />
                 </g>
 
-                <!-- ground + shadow -->
                 <line x1="40" y1="300" x2="500" y2="300" stroke="#3b2380" stroke-width="3" />
                 <ellipse class="shadow" cx="260" cy="292" rx="150" ry="7" fill="#3b2380" opacity=".15" />
-
-                <!-- laptop (floats) -->
-
 
                 <g class="laptop">
                     <rect x="140" y="55" width="240" height="170" rx="12" fill="#3b2380" />
@@ -57,14 +51,12 @@
                     <rect x="268" y="205" width="20" height="12" rx="6" fill="#3b2380" />
                 </g>
 
-                <!-- alert bubble (floats) -->
                 <g class="bubble">
                     <path d="M50 150a38 38 0 0 1 38-38h30a38 38 0 0 1 38 38v10a38 38 0 0 1-38 38h-6l-14 22-2-22a38 38 0 0 1-48-36z" fill="#3b2380" />
                     <rect x="104" y="128" width="8" height="30" rx="4" fill="#fff" />
                     <circle cx="108" cy="172" r="5" fill="#fff" />
                 </g>
 
-                <!-- ticket card (floats) -->
                 <g class="ticket">
                     <g transform="rotate(8 420 210)">
                         <rect x="355" y="170" width="130" height="80" rx="10" fill="#fff" stroke="#9b86e0" stroke-width="2" />
@@ -74,7 +66,6 @@
                 </g>
             </svg>
 
-            <!-- floating status chips -->
             <div class="chip chip-resolved"><span class="check">&#10003;</span> Issue Resolved</div>
             <div class="chip chip-progress"><span class="dot"></span> Ticket #1024 &middot; In Progress</div>
         </div>
@@ -90,7 +81,9 @@
         <div class="feature-grid">
             <article class="feature-card">
                 <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1z" transform="rotate(-35 12 12)" /></svg>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1z" transform="rotate(-35 12 12)" />
+                    </svg>
                 </div>
                 <h3>Create Support Tickets</h3>
                 <p>Submit your IT concerns in just a few clicks.</p>
@@ -98,7 +91,10 @@
 
             <article class="feature-card">
                 <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path class="clock-hand" d="M12 7v5l3 2" /></svg>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path class="clock-hand" d="M12 7v5l3 2" />
+                    </svg>
                 </div>
                 <h3>Track Your Request</h3>
                 <p>Check the status of your ticket anytime, anywhere.</p>
@@ -106,7 +102,9 @@
 
             <article class="feature-card">
                 <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+                    </svg>
                 </div>
                 <h3>Get Faster Support</h3>
                 <p>Our team is here to help you as soon as possible.</p>
@@ -114,7 +112,10 @@
 
             <article class="feature-card">
                 <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" /><path class="shield-check" d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" />
+                        <path class="shield-check" d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
                 <h3>Reliable &amp; Secure</h3>
                 <p>Your data and requests are always protected.</p>
@@ -135,11 +136,13 @@
                 <h3>Submit a Ticket</h3>
                 <p>Describe your issue, choose a category, and set the priority level.</p>
             </article>
+
             <article class="step">
                 <div class="step-num">2</div>
                 <h3>Get Assigned</h3>
                 <p>Your ticket is assigned to an IT technician who takes ownership of it.</p>
             </article>
+
             <article class="step">
                 <div class="step-num">3</div>
                 <h3>Track &amp; Resolve</h3>
@@ -159,15 +162,16 @@
     </div>
 </section>
 
-<!-- ================= CTA BANNER ================= -->
+<!-- ================= CTA SECTION ================= -->
 <section class="cta-banner">
     <div class="container cta-inner">
         <div>
             <h2>Need IT Support?</h2>
-            <p>Sign up today and experience a more efficient way to get help.</p>
+            <p>Log in to TickIT and let your IT team assist you with your concerns.</p>
         </div>
-        <a class="btn btn-white" asp-controller="Account" asp-action="Register">Sign Up Now <span aria-hidden="true">&rarr;</span></a>
+
+        <a class="btn btn-white" asp-controller="Account" asp-action="Login">
+            Get Support <span aria-hidden="true">&rarr;</span>
+        </a>
     </div>
 </section>
-
- 

@@ -1,10 +1,4 @@
-﻿/* =========================================================
-   TickIT - requester pages
-   (includes the shared sidebar / header / footer layout)
-   ========================================================= */
-
-/* ---------- GENERAL ---------- */
-* {
+﻿* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
