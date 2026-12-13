@@ -19,6 +19,15 @@ namespace TickIT.Controllers
 
         private static readonly PasswordHasher<User> PasswordHasher = new();
 
+        private static readonly string[] ValidDepartments =
+        {
+            "Human Resources",
+            "Finance",
+            "Marketing",
+            "IT",
+            "Operations"
+        };
+
         public IActionResult Dashboard()
         {
             var tickets = _context.SupportTickets
@@ -74,6 +83,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageTechnicians.cshtml", technicians);
         }
+
         public IActionResult Tickets()
         {
             var tickets = _context.SupportTickets
@@ -99,70 +109,6 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/AllTickets.cshtml", tickets);
         }
-
-        // POST: Admin/AssignTechnician  (from the View pop-up on All Tickets)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AssignTechnician(int ticketId, int technicianId)
-        {
-            var ticket = await _context.SupportTickets.FirstOrDefaultAsync(t => t.TicketID == ticketId);
-            if (ticket is null) return NotFound();
-
-            if (ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase) ||
-                ticket.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase))
-            {
-                TempData["Error"] = $"Ticket #{ticket.TicketID} is already {ticket.Status.ToLowerInvariant()} and can't be assigned.";
-                return RedirectToAction(nameof(Tickets));
-            }
-
-            var technician = await _context.Technicians
-                .Include(t => t.User)
-                .FirstOrDefaultAsync(t => t.TechnicianID == technicianId);
-
-            // Same rule as the list in the pop-up, checked again on the server.
-            var canTakeTickets = technician is not null &&
-                technician.User.AccountStatus.Equals("active", StringComparison.OrdinalIgnoreCase) &&
-                (string.Equals(technician.Availability, "Available", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(technician.Availability, "Busy", StringComparison.OrdinalIgnoreCase));
-
-            if (technician is null || !canTakeTickets)
-            {
-                TempData["Error"] = "That technician can't take new tickets right now.";
-                return RedirectToAction(nameof(Tickets));
-            }
-
-            if (ticket.AssignedTechnicianID == technician.TechnicianID)
-            {
-                TempData["Error"] = $"Ticket #{ticket.TicketID} is already assigned to {technician.User.FirstName} {technician.User.LastName}.";
-                return RedirectToAction(nameof(Tickets));
-            }
-
-            var wasAssigned = ticket.AssignedTechnicianID != null;
-            var now = DateTime.Now;
-            var technicianName = $"{technician.User.FirstName} {technician.User.LastName}";
-
-            ticket.AssignedTechnicianID = technician.TechnicianID;
-            ticket.LastUpdated = now;
-
-            // Leave a trace the requester and technician can see, as long as the admin has a user record.
-            if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var adminId) &&
-                await _context.Users.AnyAsync(u => u.UserID == adminId))
-            {
-                _context.TicketUpdates.Add(new TicketUpdate
-                {
-                    TicketID = ticket.TicketID,
-                    UserID = adminId,
-                    UpdateType = wasAssigned ? "Reassigned" : "Assigned",
-                    Content = $"{(wasAssigned ? "Reassigned" : "Assigned")} to {technicianName} by the administrator.",
-                    DateUpdated = now
-                });
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = $"Ticket #{ticket.TicketID} was {(wasAssigned ? "reassigned" : "assigned")} to {technicianName}.";
-            return RedirectToAction(nameof(Tickets));
-        }
         public IActionResult Categories()
         {
             var categories = _context.TicketCategories
@@ -172,6 +118,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageCategories.cshtml", categories);
         }
+
         public IActionResult AddCategory()
         {
             return View("~/Views/Admin/AddCategory.cshtml");
@@ -179,11 +126,17 @@ namespace TickIT.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddCategory(string categoryName, string description, string status = "Active")
+        public async Task<IActionResult> AddCategory(
+            string categoryName,
+            string description,
+            string status = "Active")
         {
             if (string.IsNullOrWhiteSpace(categoryName))
             {
-                ModelState.AddModelError(nameof(categoryName), "Category name is required.");
+                ModelState.AddModelError(
+                    nameof(categoryName),
+                    "Category name is required.");
+
                 return View("~/Views/Admin/AddCategory.cshtml");
             }
 
@@ -191,19 +144,22 @@ namespace TickIT.Controllers
             {
                 CategoryName = categoryName.Trim(),
                 CategoryDescription = description?.Trim(),
-                IsActive = status.Equals("Active", StringComparison.OrdinalIgnoreCase)
+                IsActive = status.Equals(
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
             });
 
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Categories));
         }
 
-
-
+        // ADD EMPLOYEE
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string contactNumber,
             string department,
@@ -211,8 +167,11 @@ namespace TickIT.Controllers
             string? role = "user",
             string? status = "Active")
         {
-            var name = SplitName(fullName);
+            var normalizedFirstName = firstName?.Trim() ?? "";
+            var normalizedLastName = lastName?.Trim() ?? "";
             var normalizedEmail = email?.Trim().ToLowerInvariant() ?? "";
+            var normalizedContactNumber = contactNumber?.Trim() ?? "";
+            var normalizedDepartment = department?.Trim() ?? "";
 
             string normalizedRole;
 
@@ -224,45 +183,110 @@ namespace TickIT.Controllers
             else
                 normalizedRole = "";
 
-            string? error = null;
+            // VALIDATION
 
-            if (name == null)
-                error = "Please enter your first and last name.";
-            else if (string.IsNullOrWhiteSpace(normalizedEmail))
-                error = "Email is required.";
-            else if (string.IsNullOrWhiteSpace(password))
-                error = "Password is required.";
-            else if (password.Length < 8)
-                error = "Password must contain at least 8 characters.";
-            else if (normalizedRole == "")
-                error = "Invalid account role.";
+            if (string.IsNullOrWhiteSpace(normalizedFirstName))
+                ModelState.AddModelError(
+                    "firstName",
+                    "First name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedLastName))
+                ModelState.AddModelError(
+                    "lastName",
+                    "Last name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                ModelState.AddModelError(
+                    "email",
+                    "Email is required.");
             else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
                          .IsValid(normalizedEmail))
-                error = "Please enter a valid email address.";
-            else if (await _context.Users.AnyAsync(user =>
-                         user.Email.ToLower() == normalizedEmail ||
-                         user.Username.ToLower() == normalizedEmail))
-                error = "An account with this email or username already exists.";
+                ModelState.AddModelError(
+                    "email",
+                    "Please enter a valid email address.");
 
-            if (error != null)
+            // CONTACT NUMBER VALIDATION
+
+            if (string.IsNullOrWhiteSpace(normalizedContactNumber))
             {
-                TempData["Error"] = error;
-                return RedirectToAction(nameof(Employees));
+                ModelState.AddModelError(
+                    "contactNumber",
+                    "Contact number is required.");
             }
+            else if (normalizedContactNumber.Length != 11 ||
+                     !normalizedContactNumber.StartsWith("09") ||
+                     !normalizedContactNumber.All(char.IsDigit))
+            {
+                ModelState.AddModelError(
+                    "contactNumber",
+                    "Enter a valid 11-digit mobile number starting with 09.");
+            }
+
+            // DEPARTMENT VALIDATION
+
+            if (string.IsNullOrWhiteSpace(normalizedDepartment))
+            {
+                ModelState.AddModelError(
+                    "department",
+                    "Please select a department.");
+            }
+            else if (!ValidDepartments.Contains(normalizedDepartment))
+            {
+                ModelState.AddModelError(
+                    "department",
+                    "Please select a valid department.");
+            }
+
+            // PASSWORD VALIDATION
+
+            if (string.IsNullOrWhiteSpace(password))
+                ModelState.AddModelError(
+                    "password",
+                    "Password is required.");
+            else if (password.Length < 8)
+                ModelState.AddModelError(
+                    "password",
+                    "Password must contain at least 8 characters.");
+
+            if (string.IsNullOrWhiteSpace(normalizedRole))
+                ModelState.AddModelError(
+                    "",
+                    "Invalid account role.");
+
+            // CHECK DUPLICATE EMAIL
+
+            if (!string.IsNullOrWhiteSpace(normalizedEmail) &&
+                await _context.Users.AnyAsync(user =>
+                    user.Email.ToLower() == normalizedEmail ||
+                    user.Username.ToLower() == normalizedEmail))
+            {
+                ModelState.AddModelError(
+                    "email",
+                    "An account with this email or username already exists.");
+            }
+
+            // RETURN THE SAME VIEW IF VALIDATION FAILS
+
+            if (!ModelState.IsValid)
+            {
+                return await ReturnEmployeeViewWithErrors();
+            }
+
+            // CREATE EMPLOYEE
 
             var newUser = new User
             {
-                FirstName = name.Value.FirstName,
-                LastName = name.Value.LastName,
+                FirstName = normalizedFirstName,
+                LastName = normalizedLastName,
                 Username = normalizedEmail,
                 Email = normalizedEmail,
-                ContactNumber = contactNumber?.Trim() ?? "",
-                Department = string.IsNullOrWhiteSpace(department)
-                    ? "General"
-                    : department.Trim(),
+                ContactNumber = normalizedContactNumber,
+                Department = normalizedDepartment,
                 Role = normalizedRole,
                 AccountStatus = string.Equals(
-                    status, "Active", StringComparison.OrdinalIgnoreCase)
+                    status,
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
                         ? "active"
                         : "inactive"
             };
@@ -276,20 +300,41 @@ namespace TickIT.Controllers
 
                 await _context.SaveChangesAsync();
 
-                TempData["Success"] = "Employee successfully added to the database!";
+                TempData["Success"] =
+                    "Employee successfully added!";
 
                 return RedirectToAction(nameof(Employees));
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
                 _context.ChangeTracker.Clear();
 
-                TempData["Error"] =
-                    "Database error: " + ex.GetBaseException().Message;
+                ModelState.AddModelError(
+                    "",
+                    "Unable to save the employee. Please try again.");
 
-                return RedirectToAction(nameof(Employees));
+                return await ReturnEmployeeViewWithErrors();
             }
         }
+
+        // RELOAD EMPLOYEE LIST WHILE PRESERVING VALIDATION ERRORS
+
+        private async Task<IActionResult> ReturnEmployeeViewWithErrors()
+        {
+            var employees = await _context.Users
+                .AsNoTracking()
+                .Where(user =>
+                    user.Role != "Technician" &&
+                    user.Role != "Admin")
+                .OrderBy(user => user.LastName)
+                .ToListAsync();
+
+            ViewBag.ShowAddEmployeeModal = true;
+
+            return View("ManageEmployees", employees);
+        }
+
+        // ADD TECHNICIAN
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -302,10 +347,15 @@ namespace TickIT.Controllers
             string status = "Active")
         {
             var name = SplitName(fullName);
-            if (name is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+
+            if (name is null ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password))
             {
-                ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
-                return View();
+                TempData["Error"] =
+                    "Name (first and last), email, and password are required.";
+
+                return RedirectToAction(nameof(Technicians));
             }
 
             var user = new User
@@ -319,56 +369,127 @@ namespace TickIT.Controllers
                 Role = "Technician",
                 AccountStatus = status.ToLowerInvariant()
             };
-            user.PasswordHash = PasswordHasher.HashPassword(user, password);
+
+            user.PasswordHash =
+                PasswordHasher.HashPassword(user, password);
 
             _context.Users.Add(user);
+
             _context.Technicians.Add(new Technician
             {
                 User = user,
                 Specialization = "Technical Support",
-                Availability = status.Equals("Active", StringComparison.OrdinalIgnoreCase) ? "Available" : "Unavailable"
+                Availability = status.Equals(
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
+                        ? "Available"
+                        : "Unavailable"
             });
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Technicians));
         }
 
-        // ---------------------------------------------------------------
-        // Edit / terminate employees
-        // ---------------------------------------------------------------
+        private static (string FirstName, string LastName)? SplitName(string? fullName)
+        {
+            var parts = fullName?
+                .Trim()
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
+            return parts is { Length: >= 2 }
+                ? (parts[0], string.Join(' ', parts.Skip(1)))
+                : null;
+        }
+
+        private static bool IsValidMobile(string? number) =>
+            !string.IsNullOrWhiteSpace(number) &&
+            number.Length == 11 &&
+            number.StartsWith("09") &&
+            number.All(char.IsDigit);
+
+        private static bool IsFinished(string? status) =>
+            string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
+
+        // ---------------------------------------------------------------------------
+        // 1. MANAGE EMPLOYEE -> Save Changes / Terminate
+        // ---------------------------------------------------------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditEmployee(
             int userId,
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string? contactNumber,
-            string? department,
+            string department,
             string status,
             string? newPassword)
         {
-            // Same filter as the Employees list: never an Admin or a Technician.
             var user = await _context.Users.FirstOrDefaultAsync(u =>
-                u.UserID == userId && u.Role != "Technician" && u.Role != "Admin");
-            if (user is null) return NotFound();
+                u.UserID == userId &&
+                u.Role != "Technician" &&
+                u.Role != "Admin");
 
-            var error = await ApplyAccountEditAsync(user, fullName, email, contactNumber, department, status, newPassword);
-            if (error is not null)
+            if (user == null)
+                return NotFound("Employee not found.");
+
+            var first = firstName?.Trim() ?? "";
+            var last = lastName?.Trim() ?? "";
+            var mail = email?.Trim().ToLowerInvariant() ?? "";
+            var contact = contactNumber?.Trim() ?? "";
+            var dept = department?.Trim() ?? "";
+
+            string? error = null;
+
+            if (first == "" || last == "")
+                error = "First name and last name are required.";
+            else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(mail))
+                error = "Please enter a valid email address.";
+            else if (!IsValidMobile(contact))
+                error = "Enter a valid 11-digit mobile number starting with 09.";
+            else if (!ValidDepartments.Contains(dept))
+                error = "Please select a valid department.";
+            else if (!string.IsNullOrEmpty(newPassword) && newPassword.Length < 8)
+                error = "Password must contain at least 8 characters.";
+            else if (await _context.Users.AnyAsync(u =>
+                         u.UserID != userId &&
+                         (u.Email.ToLower() == mail || u.Username.ToLower() == mail)))
+                error = "Another account already uses this email.";
+
+            if (error != null)
             {
                 TempData["Error"] = error;
                 return RedirectToAction(nameof(Employees));
             }
 
+            user.FirstName = first;
+            user.LastName = last;
+            user.Email = mail;
+            user.Username = mail;
+            user.ContactNumber = contact;
+            user.Department = dept;
+
+            user.AccountStatus = status?.ToLowerInvariant() switch
+            {
+                "active" => "active",
+                "inactive" => "inactive",
+                "terminated" => "terminated",
+                _ => user.AccountStatus
+            };
+
+            if (!string.IsNullOrEmpty(newPassword))
+                user.PasswordHash = PasswordHasher.HashPassword(user, newPassword);
+
             try
             {
                 await _context.SaveChangesAsync();
-                TempData["Success"] = $"{user.FirstName} {user.LastName} was updated.";
+                TempData["Success"] = "Employee updated successfully!";
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
                 _context.ChangeTracker.Clear();
-                TempData["Error"] = "Database error: " + ex.GetBaseException().Message;
+                TempData["Error"] = "Unable to save the changes. Please try again.";
             }
 
             return RedirectToAction(nameof(Employees));
@@ -379,32 +500,29 @@ namespace TickIT.Controllers
         public async Task<IActionResult> TerminateEmployee(int userId)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u =>
-                u.UserID == userId && u.Role != "Technician" && u.Role != "Admin");
-            if (user is null) return NotFound();
+                u.UserID == userId &&
+                u.Role != "Technician" &&
+                u.Role != "Admin");
 
-            if (user.AccountStatus.Equals("terminated", StringComparison.OrdinalIgnoreCase))
-            {
-                TempData["Error"] = "This account is already terminated.";
-                return RedirectToAction(nameof(Employees));
-            }
+            if (user == null)
+                return NotFound("Employee not found.");
 
-            // The account is kept (their tickets and history stay intact) but it can no longer sign in.
             user.AccountStatus = "terminated";
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"{user.FirstName} {user.LastName}'s account was terminated.";
+            TempData["Success"] = "Employee account terminated.";
             return RedirectToAction(nameof(Employees));
         }
 
-        // ---------------------------------------------------------------
-        // Edit / terminate technicians
-        // ---------------------------------------------------------------
-
+        // ---------------------------------------------------------------------------
+        // 2. MANAGE TECHNICIAN -> Save Changes / Terminate / Reactivate
+        // ---------------------------------------------------------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditTechnician(
             int technicianId,
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string? contactNumber,
             string? specialization,
@@ -413,30 +531,55 @@ namespace TickIT.Controllers
             var technician = await _context.Technicians
                 .Include(t => t.User)
                 .FirstOrDefaultAsync(t => t.TechnicianID == technicianId);
-            if (technician is null) return NotFound();
 
-            // Technicians stay in the IT Department, so the department is not edited here.
-            // The status is not edited here either: availability (Available / Busy / Unavailable)
-            // belongs to the technician, who sets it on their own My Availability page.
-            var error = await ApplyAccountEditAsync(technician.User, fullName, email, contactNumber, null, null, newPassword);
-            if (error is not null)
+            if (technician == null)
+                return NotFound("Technician not found.");
+
+            var first = firstName?.Trim() ?? "";
+            var last = lastName?.Trim() ?? "";
+            var mail = email?.Trim().ToLowerInvariant() ?? "";
+            var userId = technician.User.UserID;
+
+            string? error = null;
+
+            if (first == "" || last == "")
+                error = "First name and last name are required.";
+            else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(mail))
+                error = "Please enter a valid email address.";
+            else if (!string.IsNullOrEmpty(newPassword) && newPassword.Length < 8)
+                error = "Password must contain at least 8 characters.";
+            else if (await _context.Users.AnyAsync(u =>
+                         u.UserID != userId &&
+                         (u.Email.ToLower() == mail || u.Username.ToLower() == mail)))
+                error = "Another account already uses this email.";
+
+            if (error != null)
             {
                 TempData["Error"] = error;
                 return RedirectToAction(nameof(Technicians));
             }
 
-            if (!string.IsNullOrWhiteSpace(specialization))
-                technician.Specialization = specialization.Trim();
+            technician.User.FirstName = first;
+            technician.User.LastName = last;
+            technician.User.Email = mail;
+            technician.User.Username = mail;
+            technician.User.ContactNumber = contactNumber?.Trim() ?? "";
+            technician.Specialization = string.IsNullOrWhiteSpace(specialization)
+                ? technician.Specialization
+                : specialization.Trim();
+
+            if (!string.IsNullOrEmpty(newPassword))
+                technician.User.PasswordHash = PasswordHasher.HashPassword(technician.User, newPassword);
 
             try
             {
                 await _context.SaveChangesAsync();
-                TempData["Success"] = $"{technician.User.FirstName} {technician.User.LastName} was updated.";
+                TempData["Success"] = "Technician updated successfully!";
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
                 _context.ChangeTracker.Clear();
-                TempData["Error"] = "Database error: " + ex.GetBaseException().Message;
+                TempData["Error"] = "Unable to save the changes. Please try again.";
             }
 
             return RedirectToAction(nameof(Technicians));
@@ -449,39 +592,30 @@ namespace TickIT.Controllers
             var technician = await _context.Technicians
                 .Include(t => t.User)
                 .FirstOrDefaultAsync(t => t.TechnicianID == technicianId);
-            if (technician is null) return NotFound();
 
-            if (technician.User.AccountStatus.Equals("terminated", StringComparison.OrdinalIgnoreCase))
-            {
-                TempData["Error"] = "This account is already terminated.";
-                return RedirectToAction(nameof(Technicians));
-            }
+            if (technician == null)
+                return NotFound("Technician not found.");
 
             technician.User.AccountStatus = "terminated";
             technician.Availability = "Unavailable";
 
-            // Tickets this technician has not finished go back to the pool, so nothing is left with
-            // someone who can no longer work on it.
-            var unfinished = await _context.SupportTickets
-                .Where(t => t.AssignedTechnicianID == technician.TechnicianID
-                            && t.Status.ToLower() != "resolved"
-                            && t.Status.ToLower() != "closed")
+            // Unassign every ticket this technician has not finished
+            var openTickets = await _context.SupportTickets
+                .Where(t => t.AssignedTechnicianID == technicianId &&
+                            t.Status != "Resolved" &&
+                            t.Status != "Closed")
                 .ToListAsync();
 
-            var now = DateTime.Now;
-            foreach (var ticket in unfinished)
+            foreach (var ticket in openTickets)
             {
                 ticket.AssignedTechnicianID = null;
-                if (ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))
-                    ticket.Status = "Open";
-                ticket.LastUpdated = now;
+                ticket.Status = "Open";
+                ticket.LastUpdated = DateTime.Now;
             }
 
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = unfinished.Count == 0
-                ? $"{technician.User.FirstName} {technician.User.LastName}'s account was terminated."
-                : $"{technician.User.FirstName} {technician.User.LastName}'s account was terminated and {unfinished.Count} unfinished ticket(s) were unassigned.";
+            TempData["Success"] = "Technician account terminated.";
             return RedirectToAction(nameof(Technicians));
         }
 
@@ -492,82 +626,61 @@ namespace TickIT.Controllers
             var technician = await _context.Technicians
                 .Include(t => t.User)
                 .FirstOrDefaultAsync(t => t.TechnicianID == technicianId);
-            if (technician is null) return NotFound();
 
-            if (!technician.User.AccountStatus.Equals("terminated", StringComparison.OrdinalIgnoreCase))
-            {
-                TempData["Error"] = "Only a terminated account can be reactivated.";
-                return RedirectToAction(nameof(Technicians));
-            }
+            if (technician == null)
+                return NotFound("Technician not found.");
 
-            // The account works again; the technician chooses their own availability when they sign in.
             technician.User.AccountStatus = "active";
+            technician.Availability = "Available";
+
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"{technician.User.FirstName} {technician.User.LastName}'s account was reactivated.";
+            TempData["Success"] = "Technician account reactivated.";
             return RedirectToAction(nameof(Technicians));
         }
 
-        // ---------------------------------------------------------------
-        // Shared helpers for editing an account
-        // ---------------------------------------------------------------
-
-        // Validates the edit form and applies it to the (tracked) user. Returns an error message, or null on success.
-        private async Task<string?> ApplyAccountEditAsync(
-            User user,
-            string? fullName,
-            string? email,
-            string? contactNumber,
-            string? department,
-            string? status,
-            string? newPassword)
+        // ---------------------------------------------------------------------------
+        // 3. ALL TICKETS -> Assign / Reassign Technician
+        // ---------------------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignTechnician(int ticketId, int technicianId)
         {
-            var name = SplitName(fullName);
-            if (name is null)
-                return "Please enter the first and last name.";
+            var ticket = await _context.SupportTickets
+                .FirstOrDefaultAsync(t => t.TicketID == ticketId);
 
-            var normalizedEmail = email?.Trim().ToLowerInvariant() ?? "";
-            if (normalizedEmail.Length == 0 ||
-                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(normalizedEmail))
-                return "Please enter a valid email address.";
+            if (ticket == null)
+                return NotFound("Ticket not found.");
 
-            if (await _context.Users.AnyAsync(u =>
-                    u.UserID != user.UserID &&
-                    (u.Email.ToLower() == normalizedEmail || u.Username.ToLower() == normalizedEmail)))
-                return "Another account already uses this email address.";
+            if (IsFinished(ticket.Status))
+            {
+                TempData["Error"] = "Resolved or closed tickets can't be reassigned.";
+                return RedirectToAction(nameof(Tickets));
+            }
 
-            string newStatus;
-            if (status is null) newStatus = user.AccountStatus;   // status not part of this edit
-            else if (string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase)) newStatus = "active";
-            else if (string.Equals(status, "Inactive", StringComparison.OrdinalIgnoreCase)) newStatus = "inactive";
-            else if (string.Equals(status, "Terminated", StringComparison.OrdinalIgnoreCase) &&
-                     user.AccountStatus.Equals("terminated", StringComparison.OrdinalIgnoreCase)) newStatus = "terminated";
-            else return "Please choose a valid status.";
+            var technician = await _context.Technicians
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.TechnicianID == technicianId);
 
-            if (!string.IsNullOrEmpty(newPassword) && newPassword.Length < 8)
-                return "The new password must contain at least 8 characters.";
+            var canTakeTickets =
+                technician != null &&
+                technician.User.AccountStatus.Equals("active", StringComparison.OrdinalIgnoreCase) &&
+                (string.Equals(technician.Availability, "Available", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(technician.Availability, "Busy", StringComparison.OrdinalIgnoreCase));
 
-            user.FirstName = name.Value.FirstName;
-            user.LastName = name.Value.LastName;
-            user.Username = normalizedEmail;
-            user.Email = normalizedEmail;
-            user.ContactNumber = contactNumber?.Trim() ?? "";
-            if (!string.IsNullOrWhiteSpace(department))
-                user.Department = department.Trim();
-            user.AccountStatus = newStatus;
+            if (!canTakeTickets)
+            {
+                TempData["Error"] = "That technician is not available to take tickets.";
+                return RedirectToAction(nameof(Tickets));
+            }
 
-            if (!string.IsNullOrEmpty(newPassword))
-                user.PasswordHash = PasswordHasher.HashPassword(user, newPassword);
+            ticket.AssignedTechnicianID = technicianId;
+            ticket.LastUpdated = DateTime.Now;
 
-            return null;
-        }
+            await _context.SaveChangesAsync();
 
-        private static (string FirstName, string LastName)? SplitName(string? fullName)
-        {
-            var parts = fullName?.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return parts is { Length: >= 2 }
-                ? (parts[0], string.Join(' ', parts.Skip(1)))
-                : null;
+            TempData["Success"] = $"Ticket #{ticketId} assigned to {technician!.User.FirstName} {technician.User.LastName}.";
+            return RedirectToAction(nameof(Tickets));
         }
     }
 }

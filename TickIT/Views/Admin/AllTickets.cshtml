@@ -240,6 +240,7 @@
                         </div>
 
                         <form asp-controller="Admin" asp-action="AssignTechnician" method="post" class="assign-form" id="assignTechnicianForm">
+                            @Html.AntiForgeryToken()
                             <input type="hidden" name="ticketId" id="assignTicketId" />
 
                             <label for="assignTechnicianSelect" class="detail-label">Assign a technician</label>

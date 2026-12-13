@@ -114,7 +114,8 @@
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#editTechnicianModal"
                                                         data-id="@technician.TechnicianID"
-                                                        data-name="@technician.User.FirstName @technician.User.LastName"
+                                                        data-first="@technician.User.FirstName"
+                                                        data-last="@technician.User.LastName"
                                                         data-email="@technician.User.Email"
                                                         data-contact="@technician.User.ContactNumber"
                                                         data-department="@technician.User.Department"
@@ -204,7 +205,8 @@
             </div>
         </div>
     </div>
-    <!-- EDIT EMPLOYEE MODAL -->
+
+    <!-- EDIT TECHNICIAN MODAL -->
     <div class="modal fade tickit-modal" id="editTechnicianModal" tabindex="-1" aria-labelledby="editTechnicianModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
@@ -219,13 +221,19 @@
 
                 <div class="modal-body">
                     <form asp-controller="Admin" asp-action="EditTechnician" method="post">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" name="technicianId" id="editTechnicianId" />
 
                         <div class="form-grid">
 
                             <div class="form-group">
-                                <label for="editTechnicianName">Full Name</label>
-                                <input type="text" id="editTechnicianName" name="fullName" required>
+                                <label for="editTechnicianFirstName">First Name</label>
+                                <input type="text" id="editTechnicianFirstName" name="firstName" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editTechnicianLastName">Last Name</label>
+                                <input type="text" id="editTechnicianLastName" name="lastName" required>
                             </div>
 
                             <div class="form-group">
@@ -303,7 +311,8 @@
                 if (!button) return;
 
                 document.getElementById("editTechnicianId").value = button.dataset.id;
-                document.getElementById("editTechnicianName").value = button.dataset.name;
+                document.getElementById("editTechnicianFirstName").value = button.dataset.first || "";
+                document.getElementById("editTechnicianLastName").value = button.dataset.last || "";
                 document.getElementById("editTechnicianEmail").value = button.dataset.email;
                 document.getElementById("editTechnicianContact").value = button.dataset.contact || "";
                 document.getElementById("editTechnicianDepartment").value = button.dataset.department || "";
