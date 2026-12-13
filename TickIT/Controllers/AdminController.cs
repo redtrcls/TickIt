@@ -274,29 +274,30 @@ namespace TickIT.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddTechnician(
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string contactNumber,
             string department,
             string password,
             string status = "Active")
         {
-            var name = SplitName(fullName);
 
-            if (name is null ||
+            if (string.IsNullOrWhiteSpace(firstName) ||
+                string.IsNullOrWhiteSpace(lastName) ||
                 string.IsNullOrWhiteSpace(email) ||
                 string.IsNullOrWhiteSpace(password))
             {
                 TempData["Error"] =
-                    "Name (first and last), email, and password are required.";
+                    "First name, last name, email, and password are required.";
 
                 return RedirectToAction(nameof(Technicians));
             }
 
             var user = new User
             {
-                FirstName = name.Value.FirstName,
-                LastName = name.Value.LastName,
+                FirstName = firstName.Trim(),
+                LastName = lastName.Trim(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
                 Department = department?.Trim() ?? "IT Department",
