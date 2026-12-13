@@ -57,10 +57,13 @@
 
 </section>
 
+<!-- SUBMIT TICKET MODAL -->
 <div class="modal fade submit-ticket-modal" id="submitTicketModal" tabindex="-1"
      aria-labelledby="submitTicketModalLabel" aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
+
             <div class="modal-header">
                 <div>
                     <h2 class="modal-title" id="submitTicketModalLabel">New Support Ticket</h2>
@@ -70,7 +73,9 @@
             </div>
 
             <form asp-controller="Employee" asp-action="SubmitTicket" method="post" class="ticket-form">
+
                 <div class="modal-body">
+
                     <div class="form-group full">
                         <label for="modalSubject">Subject <span class="required">*</span></label>
                         <input type="text" id="modalSubject" name="subject" maxlength="200"
@@ -109,6 +114,7 @@
                         <i class="bi bi-info-circle"></i>
                         <p>Your ticket starts as <strong>Open</strong> and is assigned to a technician.</p>
                     </div>
+
                 </div>
 
                 <div class="modal-footer">
@@ -118,6 +124,7 @@
                         Submit Ticket
                     </button>
                 </div>
+
             </form>
         </div>
     </div>
@@ -140,6 +147,7 @@
 
     <div class="table-responsive">
         <table class="tickets-table">
+
             <thead>
                 <tr>
                     <th>Ticket ID</th>
@@ -175,14 +183,34 @@
                             <td>#@ticket.TicketID</td>
                             <td>@ticket.Subject</td>
                             <td>@ticket.Category.CategoryName</td>
-                            <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
-                            <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
+
+                            <td>
+                                <span class="priority-@ticket.Priority.ToLowerInvariant()">
+                                    @ticket.Priority
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">
+                                    @ticket.Status
+                                </span>
+                            </td>
+
                             <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
-                            <td><a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@ticket.TicketID">View</a></td>
+
+                            <td>
+                                <a asp-controller="Employee"
+                                   asp-action="TicketDetails"
+                                   asp-route-id="@ticket.TicketID"
+                                   class="employee-view-btn">
+                                    View <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </td>
                         </tr>
                     }
                 }
             </tbody>
+
         </table>
     </div>
 

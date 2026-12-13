@@ -87,7 +87,11 @@
                                         <td><span class="priority-@ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
                                         <td><span class="status-@ticket.Status.ToLowerInvariant().Replace(" ", "-")">@ticket.Status</span></td>
                                         <td>@ticket.DateSubmitted.ToString("MMM d, yyyy")</td>
-                                        <td><a href="/Technician/TicketDetails/@ticket.TicketID">View</a></td>
+                                        <td>
+                                            <a href="/Technician/TicketDetails/@ticket.TicketID" class="btn-view-ticket">
+                                                View Ticket <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        </td>
                                     </tr>
                                 }
                             }

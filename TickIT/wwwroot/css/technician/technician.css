@@ -1,26 +1,14 @@
-﻿/* ==========================================================================
-   TickIT - Technician stylesheet (one file for every Technician page)
+﻿
+/* TickIT - Technician Styles */
 
-   Each page sets a class on its <body>:
-       <body class="tech-page page-dashboard">
-   Rules for a single page are scoped with that page class (.page-dashboard,
-   .page-assigned, .page-details, .page-availability, .page-profile), so pages
-   that use the same class names with different values cannot clash.
-   The shared sidebar (Views/Shared/Technician/_TechnicianSidebar.cshtml) is
-   styled in the last section with the .tech-page class.
-   ========================================================================== */
-
-/* ===== GLOBAL ===== */
+/* Global */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* ==========================================================================
-   PAGE: Dashboard  (body.page-dashboard)
-   ========================================================================== */
-
+/* Dashboard */
 body.page-dashboard {
     font-family: 'Segoe UI', Arial, sans-serif;
     background: #F3F4F8;
@@ -392,10 +380,7 @@ body.page-dashboard {
     }
 }
 
-/* ==========================================================================
-   PAGE: Assigned Tickets  (body.page-assigned)
-   ========================================================================== */
-
+/* Assigned Tickets */
 body.page-assigned {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #F3F4F8;
@@ -677,10 +662,7 @@ body.page-assigned {
     }
 }
 
-/* ==========================================================================
-   PAGE: Ticket Details  (body.page-details)
-   ========================================================================== */
-
+/* Ticket Details */
 body.page-details {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #F3F4F8;
@@ -1149,10 +1131,7 @@ body.page-details {
     }
 }
 
-/* ==========================================================================
-   PAGE: My Availability  (body.page-availability)
-   ========================================================================== */
-
+/* My Availability */
 body.page-availability {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #F3F4F8;
@@ -1300,20 +1279,20 @@ body.page-availability {
     }
 
 .page-availability .availability-section {
-    max-width: 900px;
-    padding: 28px;
-    border-radius: 12px;
+    max-width: 750px;
+    padding: 25px;
     background: #FFFFFF;
-    box-shadow: 0 3px 12px rgba(35, 25, 60, 0.04);
+    border: 1px solid #EAE7F0;
+    border-radius: 8px;
 }
 
 .page-availability .section-heading {
-    margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
     .page-availability .section-heading h2 {
         margin-bottom: 5px;
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 700;
     }
 
@@ -1323,152 +1302,65 @@ body.page-availability {
         font-size: 13px;
     }
 
-.page-availability .current-status {
-    padding: 20px;
-    margin-bottom: 25px;
-    border: 1px solid #EAE7F0;
-    border-radius: 10px;
-    background: #FAF9FC;
-}
-
-.page-availability .status-label {
-    color: #858092;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.8px;
-}
-
-.page-availability .status-display {
+.page-availability .availability-current {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin: 12px 0 7px;
-    font-size: 18px;
-    font-weight: 700;
-}
-
-.page-availability .status-indicator {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #A5A0AE;
-}
-
-.page-availability .current-status p {
-    margin: 0;
-    color: #858092;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 13px;
+    border-radius: 7px;
+    background: #F8F7FB;
     font-size: 13px;
 }
 
-.page-availability .status-options {
+    .page-availability .availability-current span {
+        color: #858092;
+    }
+
+    .page-availability .availability-current strong {
+        color: #6846A5;
+    }
+
+.page-availability .availability-options {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-}
-
-.page-availability .status-option {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 17px;
-    border: 1px solid #EAE7F0;
-    border-radius: 10px;
-}
-
-.page-availability .option-icon {
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: 9px;
-    font-size: 19px;
-}
-
-.page-availability .available-icon {
-    background: #E5F5EB;
-    color: #269653;
-}
-
-.page-availability .busy-icon {
-    background: #FFF3DC;
-    color: #C58A22;
-}
-
-.page-availability .unavailable-icon {
-    background: #FCE9E9;
-    color: #D34C4C;
-}
-
-.page-availability .option-details {
-    flex: 1;
-}
-
-    .page-availability .option-details h3 {
-        margin-bottom: 4px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .page-availability .option-details p {
-        margin: 0;
-        color: #858092;
-        font-size: 12px;
-    }
-
-.page-availability .status-tag {
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.page-availability .available-tag {
-    background: #E5F5EB;
-    color: #269653;
-}
-
-.page-availability .busy-tag {
-    background: #FFF3DC;
-    color: #B77B13;
-}
-
-.page-availability .unavailable-tag {
-    background: #FCE9E9;
-    color: #C74343;
-}
-
-.page-availability .availability-note {
-    display: flex;
-    align-items: flex-start;
     gap: 10px;
-    padding: 14px;
-    margin-top: 22px;
-    border-radius: 8px;
-    background: #F4F0FB;
-    color: #6846A5;
 }
 
-    .page-availability .availability-note i {
-        font-size: 16px;
-    }
-
-    .page-availability .availability-note p {
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.6;
-    }
-
-.page-availability .availability-actions {
+.page-availability .availability-choice {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 12px;
-    margin-top: 22px;
+    padding: 14px;
+    border: 1px solid #EAE7F0;
+    border-radius: 7px;
+    cursor: pointer;
 }
+
+    .page-availability .availability-choice:has(input:checked) {
+        border-color: #6846A5;
+        background: #F8F5FC;
+    }
+
+    .page-availability .availability-choice input {
+        width: 16px;
+        height: 16px;
+        accent-color: #6846A5;
+        cursor: pointer;
+    }
+
+    .page-availability .availability-choice span {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .page-availability .availability-choice:focus-within {
+        outline: 2px solid #6846A5;
+        outline-offset: 2px;
+    }
 
 .page-availability .save-button {
+    margin-top: 20px;
     padding: 11px 22px;
     border: none;
     border-radius: 7px;
@@ -1483,9 +1375,21 @@ body.page-availability {
         background: #593A91;
     }
 
-.page-availability .save-hint {
-    color: #858092;
-    font-size: 11px;
+.page-availability .availability-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.page-availability .availability-alert-success {
+    background: #E5F5EB;
+    color: #269653;
+}
+
+.page-availability .availability-alert-error {
+    background: #FCE9E9;
+    color: #C74343;
 }
 
 .page-availability .dashboard-footer {
@@ -1542,125 +1446,9 @@ body.page-availability {
     .page-availability .availability-section {
         padding: 18px;
     }
-
-    .page-availability .status-option {
-        flex-wrap: wrap;
-    }
-
-    .page-availability .status-tag {
-        margin-left: 57px;
-    }
 }
 
-.page-availability .status-option {
-    position: relative;
-    cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-    .page-availability .status-option input[type="radio"] {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    .page-availability .status-option:focus-within {
-        outline: 2px solid #6846A5;
-        outline-offset: 2px;
-    }
-
-    .page-availability .status-option.option-available:hover,
-    .page-availability .status-option.option-available.selected {
-        border-color: #269653;
-    }
-
-    .page-availability .status-option.option-busy:hover,
-    .page-availability .status-option.option-busy.selected {
-        border-color: #C58A22;
-    }
-
-    .page-availability .status-option.option-unavailable:hover,
-    .page-availability .status-option.option-unavailable.selected {
-        border-color: #D34C4C;
-    }
-
-    .page-availability .status-option.option-available.selected {
-        background: #F1FAF4;
-    }
-
-    .page-availability .status-option.option-busy.selected {
-        background: #FFF9EC;
-    }
-
-    .page-availability .status-option.option-unavailable.selected {
-        background: #FEF3F3;
-    }
-
-.page-availability .current-status {
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-    .page-availability .current-status.available {
-        border-color: #269653;
-        background: #E5F5EB;
-    }
-
-        .page-availability .current-status.available .status-display {
-            color: #1F7A42;
-        }
-
-    .page-availability .current-status.busy {
-        border-color: #C58A22;
-        background: #FFF3DC;
-    }
-
-        .page-availability .current-status.busy .status-display {
-            color: #9A6A12;
-        }
-
-    .page-availability .current-status.unavailable {
-        border-color: #D34C4C;
-        background: #FCE9E9;
-    }
-
-        .page-availability .current-status.unavailable .status-display {
-            color: #B33A3A;
-        }
-
-.page-availability .status-indicator.available {
-    background: #269653;
-}
-
-.page-availability .status-indicator.busy {
-    background: #C58A22;
-}
-
-.page-availability .status-indicator.unavailable {
-    background: #D34C4C;
-}
-
-.page-availability .availability-alert {
-    margin-bottom: 18px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.page-availability .availability-alert-success {
-    background: #E5F5EB;
-    color: #269653;
-}
-
-.page-availability .availability-alert-error {
-    background: #FCE9E9;
-    color: #C74343;
-}
-
-/* ==========================================================================
-   PAGE: My Profile  (body.page-profile)
-   ========================================================================== */
-
+/* My Profile */
 body.page-profile {
     font-family: 'Segoe UI', Arial, sans-serif;
     background: #F3F4F8;
@@ -2004,11 +1792,7 @@ body.page-profile {
     }
 }
 
-/* ==========================================================================
-   SHARED SIDEBAR  (all Technician pages, body.tech-page)
-   Fixed to the screen like the Admin sidebar, Logout pinned to the bottom.
-   ========================================================================== */
-
+/* Shared Sidebar */
 .tech-page .app-container > .sidebar {
     position: fixed;
     top: 0;
@@ -2080,3 +1864,111 @@ body.page-profile {
         margin-top: 15px;
     }
 }
+
+/* View Ticket Button */
+.btn-view-ticket {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background: #6846A5;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+    .btn-view-ticket:hover {
+        background: #503287;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+/* Dashboard Table Data */
+.page-dashboard .recent-tickets .tickets-table tbody td {
+    font-size: 14px;
+    font-weight: 400;
+    color: #29233A;
+    padding: 12px 16px;
+    vertical-align: middle;
+}
+
+    /* Priority and Status */
+    .page-dashboard .recent-tickets .tickets-table tbody td span {
+        font-size: 13px;
+        font-weight: 500;
+    }
+/* Dashboard Recent Tickets */
+.page-dashboard .recent-tickets .section-heading {
+    margin-bottom: 22px;
+}
+
+    .page-dashboard .recent-tickets .section-heading h4 {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #29233A;
+    }
+
+    .page-dashboard .recent-tickets .section-heading p {
+        font-size: 14px;
+        margin-bottom: 0;
+        color: #858092;
+    }
+
+.page-dashboard .recent-tickets .view-all {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6846A5;
+    text-decoration: none;
+}
+
+    .page-dashboard .recent-tickets .view-all:hover {
+        color: #523586;
+        text-decoration: underline;
+    }
+
+/* Table */
+.page-dashboard .recent-tickets .tickets-table th {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 13px 16px;
+    color: #777187;
+}
+
+.page-dashboard .recent-tickets .tickets-table td {
+    font-size: 14px;
+    font-weight: 400;
+    padding: 12px 16px;
+    color: #29233A;
+    vertical-align: middle;
+}
+
+/* View Ticket Button */
+.page-dashboard .recent-tickets .btn-view-ticket {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 13px;
+    min-height: 34px;
+    background: #6846A5;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+}
+
+    .page-dashboard .recent-tickets .btn-view-ticket:hover {
+        background: #523586;
+        color: #FFFFFF;
+    }
+
+    .page-dashboard .recent-tickets .btn-view-ticket i {
+        font-size: 12px;
+    }

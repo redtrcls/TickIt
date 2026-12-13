@@ -9,15 +9,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Shared styles (tokens, buttons, navbar) -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
-    <!-- Page-specific styles (Landing.css, Login.css, Register.css...) -->
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     @{
-        // Used to highlight the active nav link
         var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Landing";
         string Active(string name) => action == name ? "active" : "";
     }
@@ -32,19 +29,14 @@
                     <rect x="12" y="21" width="4" height="7" rx="2" fill="#fff" />
                     <rect x="28" y="21" width="4" height="7" rx="2" fill="#fff" />
                 </svg>
+
                 <span class="brand-text">Tick<span>IT</span></span>
             </a>
 
-            <nav class="nav-links" aria-label="Main">
-                <a class="@Active("Landing")" asp-controller="Home" asp-action="Landing">Home</a>
-                <a href="/Home/Landing#features">Features</a>
-                <a class="@Active("About")" asp-controller="Home" asp-action="About">About</a>
-                <a class="@Active("Contact")" asp-controller="Home" asp-action="Contact">Contact</a>
-            </nav>
+            <nav class="nav-links" aria-label="Main"></nav>
 
             <div class="nav-actions">
-                <a class="link-login" asp-controller="Account" asp-action="Login">Login</a>
-                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Sign Up</a>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Login</a>
             </div>
         </div>
     </header>
@@ -53,10 +45,39 @@
         @RenderBody()
     </main>
 
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="container">
+            <div class="landing-footer-inner">
+
+                <div class="footer-column">
+                    <h3>About TickIT</h3>
+                    <p>
+                        TickIT is a company-based IT Help Desk and Support
+                        Ticketing System designed to help employees submit,
+                        track, and manage their IT support requests efficiently.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <p>
+                        Need assistance with your account or an IT concern?
+                        Please contact your company's IT administrator for support.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="landing-footer-bottom">
+                <p>&copy; @DateTime.Now.Year TickIT. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-
- 

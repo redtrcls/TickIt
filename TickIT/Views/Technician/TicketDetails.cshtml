@@ -184,6 +184,7 @@
                         <h3>Update Ticket Status</h3>
 
                         <form asp-controller="Technician" asp-action="UpdateTicketStatus" method="post">
+                            @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.TicketID" />
 
                             <label for="ticketStatus">New Status</label>

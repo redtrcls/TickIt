@@ -5,10 +5,12 @@
     ViewData["Title"] = "My Availability";
 
     var current = Model.Availability;
-    var currentKey = (current ?? "").ToLowerInvariant();   // available | busy | unavailable
-    var hasStatus = currentKey is "available" or "busy" or "unavailable";
+    var currentKey = (current ?? "").ToLowerInvariant();
+
     var displayName = $"{Model.User.FirstName} {Model.User.LastName}".Trim();
-    var initial = string.IsNullOrEmpty(Model.User.FirstName) ? "T" : Model.User.FirstName.Substring(0, 1).ToUpperInvariant();
+    var initial = string.IsNullOrEmpty(Model.User.FirstName)
+        ? "T"
+        : Model.User.FirstName.Substring(0, 1).ToUpperInvariant();
 }
 
 <!DOCTYPE html>
@@ -22,6 +24,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/technician/technician.css" asp-append-version="true" />
 </head>
+
 <body class="tech-page page-availability">
 
     <div class="app-container">
@@ -49,87 +52,62 @@
 
                 <div class="section-heading">
                     <h2>Availability Status</h2>
-                    <p>Select your current status, then save your changes.</p>
+                    <p>Choose your current availability.</p>
                 </div>
 
                 @if (TempData["Success"] is string successMessage)
                 {
-                    <div class="availability-alert availability-alert-success" role="status">@successMessage</div>
+                    <div class="availability-alert availability-alert-success">
+                        @successMessage
+                    </div>
                 }
+
                 @if (TempData["Error"] is string errorMessage)
                 {
-                    <div class="availability-alert availability-alert-error" role="alert">@errorMessage</div>
+                    <div class="availability-alert availability-alert-error">
+                        @errorMessage
+                    </div>
                 }
 
-                <div class="current-status @(hasStatus ? currentKey : "")">
-                    <span class="status-label">CURRENT STATUS</span>
-                    <div class="status-display">
-                        <span class="status-indicator @(hasStatus ? currentKey : "")"></span>
-                        <span>@(hasStatus ? current : "Not Set")</span>
-                    </div>
-                    <p>
-                        @(currentKey switch
-                        {
-                            "available" => "You can receive and handle new support tickets.",
-                            "busy" => "You are currently handling tickets and have limited capacity.",
-                            "unavailable" => "You are not accepting new ticket assignments.",
-                            _ => "Your availability status has not been set yet."
-                        })
-                    </p>
-                </div>
-
                 <form asp-controller="Technician" asp-action="Availability" method="post">
+                    @Html.AntiForgeryToken()
 
-                    <div class="status-options">
+                    <div class="availability-current">
+                        <span>Current status:</span>
+                        <strong>@(string.IsNullOrEmpty(current) ? "Not Set" : current)</strong>
+                    </div>
 
-                        <label class="status-option option-available @(currentKey == "available" ? "selected" : "")">
-                            <input type="radio" name="availability" value="Available" checked="@(currentKey == "available")" />
-                            <div class="option-icon available-icon">
-                                <i class="bi bi-check-circle"></i>
-                            </div>
-                            <div class="option-details">
-                                <h3>Available</h3>
-                                <p>You can receive and handle new support tickets.</p>
-                            </div>
-                            <span class="status-tag available-tag">Available</span>
+                    <div class="availability-options">
+
+                        <label class="availability-choice">
+                            <input type="radio"
+                                   name="availability"
+                                   value="Available"
+                                   checked="@(currentKey == "available")" />
+                            <span>Available</span>
                         </label>
 
-                        <label class="status-option option-busy @(currentKey == "busy" ? "selected" : "")">
-                            <input type="radio" name="availability" value="Busy" checked="@(currentKey == "busy")" />
-                            <div class="option-icon busy-icon">
-                                <i class="bi bi-clock-history"></i>
-                            </div>
-                            <div class="option-details">
-                                <h3>Busy</h3>
-                                <p>You are currently handling tickets and have limited capacity.</p>
-                            </div>
-                            <span class="status-tag busy-tag">Busy</span>
+                        <label class="availability-choice">
+                            <input type="radio"
+                                   name="availability"
+                                   value="Busy"
+                                   checked="@(currentKey == "busy")" />
+                            <span>Busy</span>
                         </label>
 
-                        <label class="status-option option-unavailable @(currentKey == "unavailable" ? "selected" : "")">
-                            <input type="radio" name="availability" value="Unavailable" checked="@(currentKey == "unavailable")" />
-                            <div class="option-icon unavailable-icon">
-                                <i class="bi bi-x-circle"></i>
-                            </div>
-                            <div class="option-details">
-                                <h3>Unavailable</h3>
-                                <p>You are not accepting new ticket assignments.</p>
-                            </div>
-                            <span class="status-tag unavailable-tag">Unavailable</span>
+                        <label class="availability-choice">
+                            <input type="radio"
+                                   name="availability"
+                                   value="Unavailable"
+                                   checked="@(currentKey == "unavailable")" />
+                            <span>Unavailable</span>
                         </label>
 
                     </div>
 
-                <div class="availability-note">
-                    <i class="bi bi-info-circle"></i>
-                    <p>Your availability helps administrators determine which technicians can receive new ticket assignments.</p>
-                </div>
-
-                    <div class="availability-actions">
-                        <button type="submit" class="save-button">
-                            Save Changes
-                        </button>
-                    </div>
+                    <button type="submit" class="save-button">
+                        Save Changes
+                    </button>
 
                 </form>
 
@@ -141,16 +119,6 @@
 
         </main>
     </div>
-
-    <script>
-        document.querySelectorAll(".status-option input").forEach(function (input) {
-            input.addEventListener("change", function () {
-                document.querySelectorAll(".status-option").forEach(function (card) {
-                    card.classList.toggle("selected", card.contains(input));
-                });
-            });
-        });
-    </script>
 
 </body>
 </html>

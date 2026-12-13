@@ -1,9 +1,4 @@
-﻿/* =========================================================
-   TickIT - requester pages
-   (includes the shared sidebar / header / footer layout)
-   ========================================================= */
-
-/* ---------- GENERAL ---------- */
+﻿
 * {
     margin: 0;
     padding: 0;
@@ -21,7 +16,7 @@ body {
     min-height: 100vh;
 }
 
-/* ---------- SIDEBAR ---------- */
+/* Sidebar */
 .sidebar {
     width: 245px;
     height: 100vh;
@@ -114,7 +109,7 @@ body {
         cursor: pointer;
     }
 
-/* ---------- MAIN CONTENT / HEADER ---------- */
+/* Main Content */
 .main-content {
     flex: 1;
     min-width: 0;
@@ -174,7 +169,7 @@ body {
     font-size: 12px;
 }
 
-/* ---------- FOOTER ---------- */
+/* Footer */
 .app-footer {
     margin-top: 25px;
     text-align: center;
@@ -182,7 +177,7 @@ body {
     font-size: 12px;
 }
 
-/* ---------- LAYOUT RESPONSIVE ---------- */
+/* Layout Responsive */
 @media (max-width: 768px) {
     .sidebar {
         width: 190px;
@@ -233,7 +228,7 @@ body {
     }
 }
 
-/* ---------- STATISTICS ---------- */
+/* Statistics */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -306,7 +301,7 @@ body {
     color: #39945D;
 }
 
-/* ---------- PANEL (white card) ---------- */
+/* Panel */
 .panel {
     background: #FFFFFF;
     border-radius: 11px;
@@ -335,7 +330,7 @@ body {
         margin: 0;
     }
 
-/* ---------- BUTTONS ---------- */
+/* Buttons */
 .btn-action {
     display: inline-flex;
     align-items: center;
@@ -371,7 +366,35 @@ body {
         color: #2E1A5B;
     }
 
-/* ---------- SUBMIT TICKET MODAL ---------- */
+/* Employee View Button */
+.employee-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #6846A5;
+    color: #FFFFFF !important;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+    .employee-view-btn:hover {
+        background: #523586;
+        color: #FFFFFF !important;
+        text-decoration: none !important;
+    }
+
+    .employee-view-btn i {
+        font-size: 12px;
+    }
+
+/* Submit Ticket Modal */
 .submit-ticket-modal .modal-content {
     border: 0;
     border-radius: 12px;
@@ -415,8 +438,6 @@ body {
     display: block;
 }
 
-/* Desktop: Subject / Category / Priority on the left, Description on the right,
-   the info note across the bottom, buttons directly under the note. */
 @media (min-width: 577px) {
     .submit-ticket-modal .modal-body > .form-group {
         grid-column: 1;
@@ -483,7 +504,7 @@ body {
         color: #2E1A5B;
     }
 
-/* ---------- TICKETS TABLE ---------- */
+/* Tickets Table */
 .table-responsive {
     overflow-x: auto;
 }
@@ -497,7 +518,7 @@ body {
         padding: 13px 15px;
         background: #FAF9FC;
         color: #898394;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         text-align: left;
         white-space: nowrap;
@@ -506,14 +527,73 @@ body {
     .tickets-table td {
         padding: 13px 15px;
         border-bottom: 1px solid #F0EDF4;
+        color: #29233A;
         font-size: 13px;
+        font-weight: 400;
+        vertical-align: middle;
     }
 
         .tickets-table td[colspan] {
             padding: 0;
         }
 
-/* ---------- EMPTY STATE ---------- */
+        /* Priority and Status Badges */
+        .tickets-table td .priority-low,
+        .tickets-table td .priority-medium,
+        .tickets-table td .priority-high,
+        .tickets-table td .status-open,
+        .tickets-table td .status-in-progress,
+        .tickets-table td .status-progress,
+        .tickets-table td .status-resolved,
+        .tickets-table td .status-closed {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+/* Priority */
+.priority-low {
+    background: #E4F4E9;
+    color: #2F7D4D;
+}
+
+.priority-medium {
+    background: #FFF2DD;
+    color: #B97C1C;
+}
+
+.priority-high {
+    background: #FBE6E6;
+    color: #B23A3A;
+}
+
+/* Status */
+.status-open {
+    background: #F0E8FA;
+    color: #6846A5;
+}
+
+.status-in-progress,
+.status-progress {
+    background: #FFF2DD;
+    color: #B97C1C;
+}
+
+.status-resolved {
+    background: #E4F4E9;
+    color: #2F7D4D;
+}
+
+.status-closed {
+    background: #ECEAF0;
+    color: #6B6678;
+}
+
+/* Empty State */
 .empty-state {
     padding: 50px 15px;
     text-align: center;
@@ -544,53 +624,7 @@ body {
     font-size: 13px;
 }
 
-/* ---------- STATUS / PRIORITY BADGES (for when data is bound) ---------- */
-.badge-status,
-.badge-priority {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.status-open {
-    background: #F0E8FA;
-    color: #6846A5;
-}
-
-.status-progress {
-    background: #FFF2DD;
-    color: #B97C1C;
-}
-
-.status-resolved {
-    background: #E4F4E9;
-    color: #2F7D4D;
-}
-
-.status-closed {
-    background: #ECEAF0;
-    color: #6B6678;
-}
-
-.priority-low {
-    background: #E4F4E9;
-    color: #2F7D4D;
-}
-
-.priority-medium {
-    background: #FFF2DD;
-    color: #B97C1C;
-}
-
-.priority-high {
-    background: #FBE6E6;
-    color: #B23A3A;
-}
-
-/* ---------- SUBMIT TICKET FORM ---------- */
+/* Submit Ticket Form */
 .form-panel {
     max-width: 850px;
 }
@@ -671,7 +705,7 @@ body {
     gap: 12px;
 }
 
-/* ---------- TICKET DETAILS ---------- */
+/* Ticket Details */
 .ticket-heading {
     display: flex;
     align-items: flex-start;
@@ -741,7 +775,7 @@ body {
         line-height: 1.6;
     }
 
-/* progress tracker */
+/* Progress Tracker */
 .tracker {
     margin-top: 26px;
     padding-top: 22px;
@@ -801,7 +835,7 @@ body {
             background: #6846A5;
         }
 
-/* ---------- RESPONSIVE ---------- */
+/* Responsive */
 @media (max-width: 1100px) {
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -811,6 +845,10 @@ body {
 @media (max-width: 768px) {
     .stats-grid {
         gap: 12px;
+    }
+
+    .profile-card {
+        padding: 20px;
     }
 }
 
@@ -835,7 +873,7 @@ body {
     }
 }
 
-/* ---------- MY PROFILE ---------- */
+/* My Profile */
 .profile-content {
     max-width: 950px;
 }
@@ -949,8 +987,7 @@ body {
     }
 }
 
-
-/* ---------- FLASH MESSAGES ---------- */
+/* Flash Messages */
 .flash {
     margin-bottom: 18px;
     padding: 12px 16px;
@@ -969,8 +1006,7 @@ body {
     color: #B3382C;
 }
 
-
-/* ---------- TICKET DETAILS: ACTIONS, PROGRESS, RESOLUTION, UPDATES ---------- */
+/* Ticket Details: Actions and Updates */
 .ticket-heading-side {
     display: flex;
     align-items: center;
@@ -1064,8 +1100,7 @@ body {
     white-space: pre-line;
 }
 
-
-/* ---------- MY TICKETS: STATUS FILTER ---------- */
+/* My Tickets: Status Filter */
 .status-filter {
     display: flex;
     flex-wrap: wrap;
@@ -1109,3 +1144,21 @@ body {
                 background: rgba(255, 255, 255, 0.25);
                 color: #FFFFFF;
             }
+/* MY TICKETS - VIEW BUTTON */
+.btn-view-ticket {
+    display: inline-block;
+    padding: 7px 16px;
+    background-color: #6846A5;
+    color: #FFFFFF !important;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease;
+}
+
+    .btn-view-ticket:hover {
+        background-color: #2E1A5B;
+        color: #FFFFFF !important;
+        text-decoration: none !important;
+    }
