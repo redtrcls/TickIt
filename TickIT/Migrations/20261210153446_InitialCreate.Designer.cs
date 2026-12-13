@@ -237,10 +237,6 @@ namespace TickIT.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
                     b.HasKey("UserID");
 
                     b.ToTable("Users");

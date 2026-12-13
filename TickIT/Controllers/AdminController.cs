@@ -155,6 +155,7 @@ namespace TickIT.Controllers
         }
 
         // ADD EMPLOYEE
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(
@@ -186,90 +187,57 @@ namespace TickIT.Controllers
             // VALIDATION
 
             if (string.IsNullOrWhiteSpace(normalizedFirstName))
-                ModelState.AddModelError(
-                    "firstName",
-                    "First name is required.");
+                ModelState.AddModelError("firstName", "First name is required.");
 
             if (string.IsNullOrWhiteSpace(normalizedLastName))
-                ModelState.AddModelError(
-                    "lastName",
-                    "Last name is required.");
+                ModelState.AddModelError("lastName", "Last name is required.");
 
             if (string.IsNullOrWhiteSpace(normalizedEmail))
-                ModelState.AddModelError(
-                    "email",
-                    "Email is required.");
+                ModelState.AddModelError("email", "Email is required.");
             else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
                          .IsValid(normalizedEmail))
-                ModelState.AddModelError(
-                    "email",
-                    "Please enter a valid email address.");
+                ModelState.AddModelError("email", "Please enter a valid email address.");
 
-            // CONTACT NUMBER VALIDATION
-
-            if (string.IsNullOrWhiteSpace(normalizedContactNumber))
-            {
-                ModelState.AddModelError(
-                    "contactNumber",
-                    "Contact number is required.");
-            }
-            else if (normalizedContactNumber.Length != 11 ||
-                     !normalizedContactNumber.StartsWith("09") ||
-                     !normalizedContactNumber.All(char.IsDigit))
-            {
+            if (!IsValidMobile(normalizedContactNumber))
                 ModelState.AddModelError(
                     "contactNumber",
                     "Enter a valid 11-digit mobile number starting with 09.");
-            }
 
-            // DEPARTMENT VALIDATION
-
-            if (string.IsNullOrWhiteSpace(normalizedDepartment))
-            {
-                ModelState.AddModelError(
-                    "department",
-                    "Please select a department.");
-            }
-            else if (!ValidDepartments.Contains(normalizedDepartment))
-            {
-                ModelState.AddModelError(
-                    "department",
-                    "Please select a valid department.");
-            }
-
-            // PASSWORD VALIDATION
+            if (!ValidDepartments.Contains(normalizedDepartment))
+                ModelState.AddModelError("department", "Please select a valid department.");
 
             if (string.IsNullOrWhiteSpace(password))
-                ModelState.AddModelError(
-                    "password",
-                    "Password is required.");
+                ModelState.AddModelError("password", "Password is required.");
             else if (password.Length < 8)
                 ModelState.AddModelError(
                     "password",
                     "Password must contain at least 8 characters.");
 
             if (string.IsNullOrWhiteSpace(normalizedRole))
-                ModelState.AddModelError(
-                    "",
-                    "Invalid account role.");
+                ModelState.AddModelError("", "Invalid account role.");
 
             // CHECK DUPLICATE EMAIL
 
             if (!string.IsNullOrWhiteSpace(normalizedEmail) &&
                 await _context.Users.AnyAsync(user =>
-                    user.Email.ToLower() == normalizedEmail ||
-                    user.Username.ToLower() == normalizedEmail))
+                    user.Email.ToLower() == normalizedEmail))
             {
                 ModelState.AddModelError(
                     "email",
-                    "An account with this email or username already exists.");
+                    "An account with this email already exists.");
             }
 
-            // RETURN THE SAME VIEW IF VALIDATION FAILS
+            // STOP IF VALIDATION FAILS
 
             if (!ModelState.IsValid)
             {
-                return await ReturnEmployeeViewWithErrors();
+                TempData["Error"] = string.Join(
+                    " ",
+                    ModelState.Values
+                        .SelectMany(value => value.Errors)
+                        .Select(error => error.ErrorMessage));
+
+                return RedirectToAction(nameof(Employees));
             }
 
             // CREATE EMPLOYEE
@@ -278,7 +246,6 @@ namespace TickIT.Controllers
             {
                 FirstName = normalizedFirstName,
                 LastName = normalizedLastName,
-                Username = normalizedEmail,
                 Email = normalizedEmail,
                 ContactNumber = normalizedContactNumber,
                 Department = normalizedDepartment,
@@ -294,47 +261,15 @@ namespace TickIT.Controllers
             newUser.PasswordHash =
                 PasswordHasher.HashPassword(newUser, password);
 
-            try
-            {
-                _context.Users.Add(newUser);
+            _context.Users.Add(newUser);
 
-                await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
-                TempData["Success"] =
-                    "Employee successfully added!";
+            TempData["Success"] = "Employee successfully added!";
 
-                return RedirectToAction(nameof(Employees));
-            }
-            catch (DbUpdateException)
-            {
-                _context.ChangeTracker.Clear();
-
-                ModelState.AddModelError(
-                    "",
-                    "Unable to save the employee. Please try again.");
-
-                return await ReturnEmployeeViewWithErrors();
-            }
+            return RedirectToAction(nameof(Employees));
         }
 
-        // RELOAD EMPLOYEE LIST WHILE PRESERVING VALIDATION ERRORS
-
-        private async Task<IActionResult> ReturnEmployeeViewWithErrors()
-        {
-            var employees = await _context.Users
-                .AsNoTracking()
-                .Where(user =>
-                    user.Role != "Technician" &&
-                    user.Role != "Admin")
-                .OrderBy(user => user.LastName)
-                .ToListAsync();
-
-            ViewBag.ShowAddEmployeeModal = true;
-
-            return View("ManageEmployees", employees);
-        }
-
-        // ADD TECHNICIAN
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -362,7 +297,6 @@ namespace TickIT.Controllers
             {
                 FirstName = name.Value.FirstName,
                 LastName = name.Value.LastName,
-                Username = email.Trim().ToLowerInvariant(),
                 Email = email.Trim().ToLowerInvariant(),
                 ContactNumber = contactNumber?.Trim() ?? "",
                 Department = department?.Trim() ?? "IT Department",
@@ -454,7 +388,7 @@ namespace TickIT.Controllers
                 error = "Password must contain at least 8 characters.";
             else if (await _context.Users.AnyAsync(u =>
                          u.UserID != userId &&
-                         (u.Email.ToLower() == mail || u.Username.ToLower() == mail)))
+                         (u.Email.ToLower() == mail)))
                 error = "Another account already uses this email.";
 
             if (error != null)
@@ -466,7 +400,6 @@ namespace TickIT.Controllers
             user.FirstName = first;
             user.LastName = last;
             user.Email = mail;
-            user.Username = mail;
             user.ContactNumber = contact;
             user.Department = dept;
 
@@ -550,7 +483,7 @@ namespace TickIT.Controllers
                 error = "Password must contain at least 8 characters.";
             else if (await _context.Users.AnyAsync(u =>
                          u.UserID != userId &&
-                         (u.Email.ToLower() == mail || u.Username.ToLower() == mail)))
+                         (u.Email.ToLower() == mail)))
                 error = "Another account already uses this email.";
 
             if (error != null)
@@ -562,7 +495,6 @@ namespace TickIT.Controllers
             technician.User.FirstName = first;
             technician.User.LastName = last;
             technician.User.Email = mail;
-            technician.User.Username = mail;
             technician.User.ContactNumber = contactNumber?.Trim() ?? "";
             technician.Specialization = string.IsNullOrWhiteSpace(specialization)
                 ? technician.Specialization

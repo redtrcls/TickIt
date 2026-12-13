@@ -14,9 +14,6 @@ namespace TickIT.Models
         public string LastName { get; set; } = "";
 
         [Required]
-        public string Username { get; set; } = "";
-
-        [Required]
         [EmailAddress]
         public string Email { get; set; } = "";
 
@@ -24,8 +21,6 @@ namespace TickIT.Models
         public string PasswordHash { get; set; } = "";
 
         public string ContactNumber { get; set; } = "";
-
-        public string Address { get; set; } = "";
 
         public string Department { get; set; } = "General";
 
