@@ -42,9 +42,9 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a asp-controller="Requester" asp-action="SubmitTicket" class="@NavClass("SubmitTicket")">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Submit Ticket</span>
+                <a asp-controller="Requester" asp-action="MyTickets" class="@NavClass("MyTickets")">
+                    <i class="bi bi-ticket-detailed"></i>
+                    <span>My Tickets</span>
                 </a>
 
                 <p class="menu-label account-label">ACCOUNT</p>
@@ -58,8 +58,8 @@
             <div class="sidebar-bottom">
                 <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
                     <button type="submit" class="nav-link logout">
-                    <i class="bi bi-box-arrow-left"></i>
-                    <span>Logout</span>
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Logout</span>
                     </button>
                 </form>
             </div>
@@ -85,6 +85,15 @@
                     </div>
                 </div>
             </header>
+
+            @if (TempData["Success"] is string flashSuccess)
+            {
+                <div class="flash flash-success" role="status">@flashSuccess</div>
+            }
+            @if (TempData["Error"] is string flashError)
+            {
+                <div class="flash flash-error" role="alert">@flashError</div>
+            }
 
             @RenderBody()
 

@@ -4,12 +4,12 @@
     Layout = "~/Views/User/RequesterLayout.cshtml";
     ViewData["Title"] = "Ticket Details";
     ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
-    ViewData["Active"] = "Dashboard";
+    ViewData["Active"] = "MyTickets";
 }
 
-<a asp-controller="Requester" asp-action="Dashboard" class="back-link">
+<a asp-controller="Requester" asp-action="MyTickets" class="back-link">
     <i class="bi bi-arrow-left"></i>
-    Back to Dashboard
+    Back to My Tickets
 </a>
 
 <!-- TICKET OVERVIEW -->
@@ -20,7 +20,7 @@
             <span class="ticket-ref">Ticket #@Model.TicketID</span>
             <h2>@Model.Subject</h2>
         </div>
-        <span class="badge-status status-@Model.Status.ToLowerInvariant()">@Model.Status</span>
+        <span class="badge-status status-@(Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase) ? "progress" : Model.Status.ToLowerInvariant())">@Model.Status</span>
     </div>
 
     <div class="details-grid">

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
@@ -6,6 +8,7 @@ using TickIT.Models;
 
 namespace TickIT.Controllers
 {
+    [Authorize]
     public class TicketsController : Controller
     {
         private readonly TickITDbContext _context;
@@ -81,13 +84,23 @@ namespace TickIT.Controllers
             }
 
             ticket.RequesterID = GetCurrentUserId();
-            ticket.Status = "open";
+
+            var requester = await _context.Users.FindAsync(ticket.RequesterID);
+            if (requester is null)
+            {
+                ModelState.AddModelError(string.Empty, "Your account could not be found. Please log in again.");
+                await LoadCategories();
+                return View(ticket);
+            }
+
+            ticket.Status = "Open";
             ticket.DateSubmitted = DateTime.Now;
             ticket.StatusHistory.Add(new TicketStatusHistory
             {
                 ChangedBy = ticket.RequesterID,
+                ChangedByUser = requester,   // sets the real foreign key column (ChangedByUserUserID)
                 OldStatus = null,
-                NewStatus = "open",
+                NewStatus = "Open",
                 DateChanged = DateTime.Now
             });
 
@@ -108,11 +121,10 @@ namespace TickIT.Controllers
             ViewBag.Categories = new SelectList(categories, "CategoryID", "CategoryName");
         }
 
-        // TEMPORARY: replace with the logged-in user once login exists
-        // (e.g. read the ID from User.Claims or Session).
+        // The id of the logged-in requester (set as a claim by AccountController.Login).
         private int GetCurrentUserId()
         {
-            return 1; // must match an existing row in your Users table
+            return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         }
 
         // GET: TicketsController/Edit/5
@@ -158,4 +170,3 @@ namespace TickIT.Controllers
         }
     }
 }
-        

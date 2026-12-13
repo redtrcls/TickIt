@@ -31,7 +31,7 @@
             <div class="sidebar-menu">
                 <p class="menu-label">MENU</p>
 
-                <a href="/Dashboard/Index" class="nav-link">
+                <a href="/Requester/Dashboard" class="nav-link">
                     <i class="bi bi-grid"></i>
                     <span>Dashboard</span>
                 </a>
@@ -41,24 +41,21 @@
                     <span>My Tickets</span>
                 </a>
 
-                <a href="/Tickets/Create" class="nav-link">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Create Ticket</span>
-                </a>
-
                 <p class="menu-label account-label">ACCOUNT</p>
 
-                <a href="/Account/Profile" class="nav-link">
+                <a href="/Requester/Profile" class="nav-link">
                     <i class="bi bi-person"></i>
                     <span>My Profile</span>
                 </a>
             </div>
 
             <div class="sidebar-bottom">
-                <a href="/Account/Login" class="nav-link">
-                    <i class="bi bi-box-arrow-left"></i>
-                    <span>Logout</span>
-                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="nav-link">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
             </div>
 
         </aside>
@@ -97,7 +94,7 @@
                     </div>
                     <div>
                         <p>Open Tickets</p>
-                        <h2>@(Model.Count(t => t.Status == "open"))</h2>
+                        <h2>@(Model.Count(t => string.Equals(t.Status, "Open", StringComparison.OrdinalIgnoreCase)))</h2>
                     </div>
                 </div>
 
@@ -107,7 +104,7 @@
                     </div>
                     <div>
                         <p>In Progress</p>
-                        <h2>@(Model.Count(t => t.Status == "in progress"))</h2>
+                        <h2>@(Model.Count(t => string.Equals(t.Status, "In Progress", StringComparison.OrdinalIgnoreCase)))</h2>
                     </div>
                 </div>
 
@@ -117,7 +114,7 @@
                     </div>
                     <div>
                         <p>Resolved</p>
-                        <h2>@(Model.Count(t => t.Status == "resolved" || t.Status == "closed"))</h2>
+                        <h2>@(Model.Count(t => string.Equals(t.Status, "Resolved", StringComparison.OrdinalIgnoreCase) || string.Equals(t.Status, "Closed", StringComparison.OrdinalIgnoreCase)))</h2>
                     </div>
                 </div>
 
@@ -148,9 +145,9 @@
                         <h3>No tickets yet</h3>
                         <p>You haven't submitted any support requests.</p>
 
-                        <a href="/Tickets/Create" class="create-button">
+                        <a href="/Requester/Dashboard" class="create-button">
                             <i class="bi bi-plus-lg"></i>
-                            Create Your First Ticket
+                            Submit a Ticket from the Dashboard
                         </a>
                     </div>
                 }
