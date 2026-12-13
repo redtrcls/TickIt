@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
+using TickIT.Models;
 using TickIT.Services;
 
 namespace TickIT.Controllers
@@ -102,9 +106,52 @@ namespace TickIT.Controllers
             return View(tickets);
         }
 
-        public IActionResult Availability()
+        private static readonly string[] AvailabilityOptions = { "Available", "Busy", "Unavailable" };
+
+        // The Technician row that belongs to the logged-in user (null if there is none).
+        private async Task<Technician?> GetCurrentTechnicianAsync()
         {
-            return View();
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                return null;
+
+            return await _context.Technicians
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.UserID == userId);
+        }
+
+        // GET: Technician/Availability
+        [HttpGet]
+        [Authorize(Roles = "Technician")]
+        public async Task<IActionResult> Availability()
+        {
+            var technician = await GetCurrentTechnicianAsync();
+            return technician is null ? NotFound() : View(technician);
+        }
+
+        // POST: Technician/Availability
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Technician")]
+        public async Task<IActionResult> Availability(string availability)
+        {
+            var technician = await GetCurrentTechnicianAsync();
+            if (technician is null) return NotFound();
+
+            // Only the three known values are accepted.
+            var chosen = AvailabilityOptions.FirstOrDefault(o =>
+                o.Equals((availability ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (chosen is null)
+            {
+                TempData["Error"] = "Please choose an availability status.";
+                return RedirectToAction(nameof(Availability));
+            }
+
+            technician.Availability = chosen;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Your availability is now set to {chosen}.";
+            return RedirectToAction(nameof(Availability));
         }
 
         public IActionResult TicketDetails(int id)

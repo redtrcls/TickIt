@@ -1,5 +1,4 @@
-﻿
-/* GENERAL */
+﻿/* GENERAL */
 * {
     margin: 0;
     padding: 0;
@@ -89,15 +88,25 @@ body {
 }
 
 .sidebar-bottom {
-    position: fixed;
-    left: 18px;
-    bottom: 25px;
-    width: 209px;
+    margin-top: auto;
 }
 
-.sidebar .logout {
-    color: #D6CDE7;
+    .sidebar-bottom .menu-label {
+        margin-top: 35px;
+    }
+
+.logout-form {
+    margin: 0;
 }
+
+    .logout-form .logout {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
 
 /* MAIN CONTENT */
 .main-content {
@@ -336,9 +345,12 @@ body {
     color: #FFFFFF;
     font-size: 13px;
     font-weight: 600;
-    cursor: not-allowed;
-    opacity: 0.55;
+    cursor: pointer;
 }
+
+    .save-button:hover {
+        background: #593A91;
+    }
 
 .save-hint {
     color: #858092;
@@ -409,4 +421,115 @@ body {
     .status-tag {
         margin-left: 57px;
     }
+}
+
+
+/* ===== ADDITIONS FOR THE WORKING AVAILABILITY PAGE (appended, nothing above is removed) ===== */
+
+/* Status cards: whole card is clickable, the chosen one gets a coloured border */
+.status-option {
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .status-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .status-option:focus-within {
+        outline: 2px solid #6846A5;
+        outline-offset: 2px;
+    }
+
+    .status-option.option-available:hover,
+    .status-option.option-available.selected {
+        border-color: #269653;
+    }
+
+    .status-option.option-busy:hover,
+    .status-option.option-busy.selected {
+        border-color: #C58A22;
+    }
+
+    .status-option.option-unavailable:hover,
+    .status-option.option-unavailable.selected {
+        border-color: #D34C4C;
+    }
+
+    .status-option.option-available.selected {
+        background: #F1FAF4;
+    }
+
+    .status-option.option-busy.selected {
+        background: #FFF9EC;
+    }
+
+    .status-option.option-unavailable.selected {
+        background: #FEF3F3;
+    }
+
+/* Current Status section takes the colour of the saved availability */
+.current-status {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .current-status.available {
+        border-color: #269653;
+        background: #E5F5EB;
+    }
+
+        .current-status.available .status-display {
+            color: #1F7A42;
+        }
+
+    .current-status.busy {
+        border-color: #C58A22;
+        background: #FFF3DC;
+    }
+
+        .current-status.busy .status-display {
+            color: #9A6A12;
+        }
+
+    .current-status.unavailable {
+        border-color: #D34C4C;
+        background: #FCE9E9;
+    }
+
+        .current-status.unavailable .status-display {
+            color: #B33A3A;
+        }
+
+.status-indicator.available {
+    background: #269653;
+}
+
+.status-indicator.busy {
+    background: #C58A22;
+}
+
+.status-indicator.unavailable {
+    background: #D34C4C;
+}
+
+/* Messages */
+.availability-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.availability-alert-success {
+    background: #E5F5EB;
+    color: #269653;
+}
+
+.availability-alert-error {
+    background: #FCE9E9;
+    color: #C74343;
 }

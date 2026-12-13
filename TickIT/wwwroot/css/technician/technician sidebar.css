@@ -1,0 +1,78 @@
+﻿/* ===== Shared Technician sidebar (used by every Technician page) ===== */
+/* Loaded after each page's own stylesheet so these rules take priority. */
+
+/* Sidebar stays put while the page scrolls (same behaviour as the Admin sidebar). */
+.app-container > .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.app-container > .main-content {
+    margin-left: 245px;
+}
+
+/* Menu on top, Logout pinned to the bottom of the sidebar. */
+.sidebar .sidebar-menu {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar .sidebar-bottom {
+    position: static;
+    width: auto;
+    margin-top: auto;
+}
+
+/* Logout is a form button (a real sign-out) that looks like the other sidebar links. */
+.sidebar .logout-form {
+    margin: 0;
+}
+
+.sidebar button.nav-link {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .app-container > .sidebar {
+        width: 190px;
+    }
+
+    .app-container > .main-content {
+        margin-left: 190px;
+    }
+}
+
+/* Small screens: the sidebar stacks above the page again instead of being fixed. */
+@media (max-width: 576px) {
+    .app-container > .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    .app-container > .main-content {
+        margin-left: 0;
+    }
+
+    .sidebar .sidebar-menu {
+        flex: none;
+        overflow: visible;
+    }
+
+    .sidebar .sidebar-bottom {
+        margin-top: 15px;
+    }
+}

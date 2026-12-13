@@ -92,15 +92,25 @@ body {
     }
 
 .sidebar-bottom {
-    position: fixed;
-    left: 18px;
-    bottom: 25px;
-    width: 209px;
+    margin-top: auto;
 }
 
-.sidebar .logout {
-    color: #D6CDE7;
+    .sidebar-bottom .menu-label {
+        margin-top: 35px;
+    }
+
+.logout-form {
+    margin: 0;
 }
+
+    .logout-form .logout {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }}
 
 /* MAIN CONTENT */
 .main-content {
