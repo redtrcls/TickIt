@@ -3,13 +3,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
-using TickIT.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<InMemoryTicketStore>();
-builder.Services.AddSingleton<InMemoryUserStore>();
 
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");

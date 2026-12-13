@@ -4,174 +4,203 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
-using TickIT.Services;
 
 namespace TickIT.Controllers
 {
+    [Authorize(Roles = "Technician")]
     public class TechnicianController : Controller
     {
         private readonly TickITDbContext _context;
-        private const int DemoRequesterId = 1;
-        private readonly InMemoryTicketStore _ticketStore;
-        private readonly InMemoryUserStore _userStore;
 
-        public TechnicianController(InMemoryTicketStore ticketStore, InMemoryUserStore userStore, TickITDbContext context)
+        private static readonly string[] AvailabilityOptions =
         {
-            _ticketStore = ticketStore;
-            _userStore = userStore;
+            "Available", "Busy", "Unavailable"
+        };
+
+        private static readonly string[] TicketStatusOptions =
+        {
+            "Open", "In Progress", "Resolved", "Closed"
+        };
+
+        public TechnicianController(TickITDbContext context)
+        {
             _context = context;
         }
 
-        private const int DemoTechnicianId = 1;
-
-        // GET: TechnicianController
-        public ActionResult Dashboard()
-        {
-            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
-            return View("TechnicianDashboard", tickets);
-        }
-
-        // GET: TechnicianController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
-        // GET: TechnicianController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: TechnicianController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: TechnicianController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: TechnicianController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: TechnicianController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: TechnicianController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        public IActionResult AssignedTickets()
-        {
-            var tickets = _ticketStore.GetTicketsForTechnician(DemoTechnicianId);
-            return View(tickets);
-        }
-
-        private static readonly string[] AvailabilityOptions = { "Available", "Busy", "Unavailable" };
-
-        // The Technician row that belongs to the logged-in user (null if there is none).
+        // Finds the Technician record linked to the currently logged-in account.
         private async Task<Technician?> GetCurrentTechnicianAsync()
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
                 return null;
 
             return await _context.Technicians
-                .Include(t => t.User)
-                .FirstOrDefaultAsync(t => t.UserID == userId);
+                .Include(technician => technician.User)
+                .FirstOrDefaultAsync(technician => technician.UserID == userId);
         }
 
-        // GET: Technician/Availability
-        [HttpGet]
-        [Authorize(Roles = "Technician")]
-        public async Task<IActionResult> Availability()
+        // GET: /Technician/Dashboard
+        public async Task<IActionResult> Dashboard()
         {
             var technician = await GetCurrentTechnicianAsync();
-            return technician is null ? NotFound() : View(technician);
+            if (technician is null)
+                return NotFound("No technician profile is linked to this account.");
+
+            var tickets = await _context.SupportTickets
+                .AsNoTracking()
+                .Where(ticket => ticket.AssignedTechnicianID == technician.TechnicianID)
+                .OrderByDescending(ticket => ticket.DateSubmitted)
+                .ToListAsync();
+
+            return View("TechnicianDashboard", tickets);
         }
 
-        // POST: Technician/Availability
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Technician")]
-        public async Task<IActionResult> Availability(string availability)
+        // GET: /Technician/AssignedTickets
+        public async Task<IActionResult> AssignedTickets()
         {
             var technician = await GetCurrentTechnicianAsync();
-            if (technician is null) return NotFound();
+            if (technician is null)
+                return NotFound("No technician profile is linked to this account.");
 
-            // Only the three known values are accepted.
-            var chosen = AvailabilityOptions.FirstOrDefault(o =>
-                o.Equals((availability ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+            var tickets = await _context.SupportTickets
+                .AsNoTracking()
+                .Include(ticket => ticket.Category)
+                .Where(ticket => ticket.AssignedTechnicianID == technician.TechnicianID)
+                .OrderByDescending(ticket => ticket.DateSubmitted)
+                .ToListAsync();
 
-            if (chosen is null)
-            {
-                TempData["Error"] = "Please choose an availability status.";
-                return RedirectToAction(nameof(Availability));
-            }
-
-            technician.Availability = chosen;
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = $"Your availability is now set to {chosen}.";
-            return RedirectToAction(nameof(Availability));
+            return View(tickets);
         }
 
-        public IActionResult TicketDetails(int id)
+        // GET: /Technician/TicketDetails/5
+        public async Task<IActionResult> TicketDetails(int id)
         {
-            var ticket = _ticketStore.GetTicketForTechnician(DemoTechnicianId, id);
+            var technician = await GetCurrentTechnicianAsync();
+            if (technician is null)
+                return NotFound("No technician profile is linked to this account.");
+
+            var ticket = await _context.SupportTickets
+                .AsNoTracking()
+                .Include(item => item.Category)
+                .Include(item => item.Requester)
+                .Include(item => item.Updates)
+                    .ThenInclude(update => update.User)
+                .Where(item =>
+                    item.TicketID == id &&
+                    item.AssignedTechnicianID == technician.TechnicianID)
+                .FirstOrDefaultAsync();
+
             return ticket is null ? NotFound() : View(ticket);
         }
 
+        // POST: /Technician/UpdateTicketStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UpdateTicketStatus(int id, string status)
+        public async Task<IActionResult> UpdateTicketStatus(int id, string status)
         {
-            _ticketStore.UpdateStatus(DemoTechnicianId, id, status);
+            var technician = await GetCurrentTechnicianAsync();
+            if (technician is null)
+                return NotFound("No technician profile is linked to this account.");
+
+            var chosenStatus = TicketStatusOptions.FirstOrDefault(option =>
+                option.Equals((status ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (chosenStatus is null)
+            {
+                TempData["Error"] = "Please select a valid ticket status.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            var ticket = await _context.SupportTickets.FirstOrDefaultAsync(item =>
+                item.TicketID == id &&
+                item.AssignedTechnicianID == technician.TechnicianID);
+
+            if (ticket is null)
+                return NotFound();
+
+            var oldStatus = ticket.Status;
+
+            if (!oldStatus.Equals(chosenStatus, StringComparison.OrdinalIgnoreCase))
+            {
+                ticket.Status = chosenStatus;
+                ticket.LastUpdated = DateTime.Now;
+
+                if (chosenStatus == "Resolved")
+                {
+                    ticket.ResolvedDate = DateTime.Now;
+                    ticket.ClosedDate = null;
+                }
+                else if (chosenStatus == "Closed")
+                {
+                    ticket.ClosedDate = DateTime.Now;
+                    ticket.ResolvedDate ??= DateTime.Now;
+                }
+                else
+                {
+                    ticket.ResolvedDate = null;
+                    ticket.ClosedDate = null;
+                }
+
+                if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                    return Forbid();
+
+                _context.TicketStatusHistories.Add(new TicketStatusHistory
+                {
+                    TicketID = ticket.TicketID,
+                    ChangedBy = userId,
+                    OldStatus = oldStatus,
+                    NewStatus = chosenStatus,
+                    DateChanged = DateTime.Now
+                });
+
+                await _context.SaveChangesAsync();
+            }
+
+            TempData["Success"] = "Ticket status updated successfully.";
             return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
-        public IActionResult Profile()
+        // GET: /Technician/Availability
+        [HttpGet]
+        public async Task<IActionResult> Availability()
         {
-            var technician = _userStore.GetTechnician(DemoTechnicianId);
-            return View("TechnicianProfile", technician);
+            var technician = await GetCurrentTechnicianAsync();
+            return technician is null
+                ? NotFound("No technician profile is linked to this account.")
+                : View(technician);
+        }
+
+        // POST: /Technician/Availability
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Availability(string availability)
+        {
+            var technician = await GetCurrentTechnicianAsync();
+            if (technician is null)
+                return NotFound("No technician profile is linked to this account.");
+
+            var chosenAvailability = AvailabilityOptions.FirstOrDefault(option =>
+                option.Equals((availability ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (chosenAvailability is null)
+            {
+                TempData["Error"] = "Please choose a valid availability status.";
+                return RedirectToAction(nameof(Availability));
+            }
+
+            technician.Availability = chosenAvailability;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Your availability is now set to {chosenAvailability}.";
+            return RedirectToAction(nameof(Availability));
+        }
+
+        // GET: /Technician/Profile
+        public async Task<IActionResult> Profile()
+        {
+            var technician = await GetCurrentTechnicianAsync();
+            return technician is null
+                ? NotFound("No technician profile is linked to this account.")
+                : View("TechnicianProfile", technician);
         }
     }
 }
