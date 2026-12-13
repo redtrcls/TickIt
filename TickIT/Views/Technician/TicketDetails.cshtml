@@ -39,6 +39,15 @@
                 </div>
             </header>
 
+            @if (TempData["Success"] is string ticketSuccess)
+            {
+                <div class="alert alert-success" role="status">@ticketSuccess</div>
+            }
+            @if (TempData["Error"] is string ticketError)
+            {
+                <div class="alert alert-danger" role="alert">@ticketError</div>
+            }
+
             <a href="/Technician/AssignedTickets" class="back-link">
                 <i class="bi bi-arrow-left"></i>
                 Back to Assigned Tickets
@@ -139,13 +148,9 @@
                             </select>
 
                             <button type="submit" class="update-button">
-                            Update Status
+                                Update Status
                             </button>
                         </form>
-
-                        <p class="update-note">
-                            Status changes are saved in the current in-memory ticket store.
-                        </p>
                     </section>
 
                 </div>

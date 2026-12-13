@@ -101,6 +101,9 @@ namespace TickIT.Controllers
             if (technician is null)
                 return NotFound("No technician profile is linked to this account.");
 
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                return Forbid();
+
             var chosenStatus = TicketStatusOptions.FirstOrDefault(option =>
                 option.Equals((status ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
 
@@ -119,43 +122,56 @@ namespace TickIT.Controllers
 
             var oldStatus = ticket.Status;
 
-            if (!oldStatus.Equals(chosenStatus, StringComparison.OrdinalIgnoreCase))
+            if (oldStatus.Equals(chosenStatus, StringComparison.OrdinalIgnoreCase))
             {
-                ticket.Status = chosenStatus;
-                ticket.LastUpdated = DateTime.Now;
-
-                if (chosenStatus == "Resolved")
-                {
-                    ticket.ResolvedDate = DateTime.Now;
-                    ticket.ClosedDate = null;
-                }
-                else if (chosenStatus == "Closed")
-                {
-                    ticket.ClosedDate = DateTime.Now;
-                    ticket.ResolvedDate ??= DateTime.Now;
-                }
-                else
-                {
-                    ticket.ResolvedDate = null;
-                    ticket.ClosedDate = null;
-                }
-
-                if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-                    return Forbid();
-
-                _context.TicketStatusHistories.Add(new TicketStatusHistory
-                {
-                    TicketID = ticket.TicketID,
-                    ChangedBy = userId,
-                    OldStatus = oldStatus,
-                    NewStatus = chosenStatus,
-                    DateChanged = DateTime.Now
-                });
-
-                await _context.SaveChangesAsync();
+                TempData["Error"] = $"This ticket is already marked as {chosenStatus}.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
             }
 
-            TempData["Success"] = "Ticket status updated successfully.";
+            ticket.Status = chosenStatus;
+            ticket.LastUpdated = DateTime.Now;
+
+            if (chosenStatus == "Resolved")
+            {
+                ticket.ResolvedDate = DateTime.Now;
+                ticket.ClosedDate = null;
+            }
+            else if (chosenStatus == "Closed")
+            {
+                ticket.ClosedDate = DateTime.Now;
+                ticket.ResolvedDate ??= DateTime.Now;
+            }
+            else
+            {
+                ticket.ResolvedDate = null;
+                ticket.ClosedDate = null;
+            }
+
+            _context.TicketStatusHistories.Add(new TicketStatusHistory
+            {
+                TicketID = ticket.TicketID,
+                ChangedBy = userId,
+                OldStatus = oldStatus,
+                NewStatus = chosenStatus,
+                DateChanged = DateTime.Now
+            });
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Ticket status updated to {chosenStatus}.";
+            }
+            catch (DbUpdateException ex)
+            {
+                _context.ChangeTracker.Clear();
+
+                // The real database message is shown while you are developing,
+                // so you can see exactly what failed. Replace it with a plain
+                // "Unable to update the ticket status." before you go live.
+                TempData["Error"] = "Unable to update the ticket status: "
+                                    + ex.GetBaseException().Message;
+            }
+
             return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
