@@ -75,6 +75,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageTechnicians.cshtml", technicians);
         }
+
         public IActionResult Tickets()
         {
             var tickets = _context.SupportTickets
@@ -88,6 +89,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/AllTickets.cshtml", tickets);
         }
+
         public IActionResult Categories()
         {
             var categories = _context.TicketCategories
@@ -97,6 +99,7 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/ManageCategories.cshtml", categories);
         }
+
         public IActionResult AddCategory()
         {
             return View("~/Views/Admin/AddCategory.cshtml");
@@ -104,11 +107,17 @@ namespace TickIT.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddCategory(string categoryName, string description, string status = "Active")
+        public async Task<IActionResult> AddCategory(
+            string categoryName,
+            string description,
+            string status = "Active")
         {
             if (string.IsNullOrWhiteSpace(categoryName))
             {
-                ModelState.AddModelError(nameof(categoryName), "Category name is required.");
+                ModelState.AddModelError(
+                    nameof(categoryName),
+                    "Category name is required.");
+
                 return View("~/Views/Admin/AddCategory.cshtml");
             }
 
@@ -116,19 +125,22 @@ namespace TickIT.Controllers
             {
                 CategoryName = categoryName.Trim(),
                 CategoryDescription = description?.Trim(),
-                IsActive = status.Equals("Active", StringComparison.OrdinalIgnoreCase)
+                IsActive = status.Equals(
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
             });
 
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Categories));
         }
 
-
-
+        // ADD EMPLOYEE
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddEmployee(
-            string fullName,
+            string firstName,
+            string lastName,
             string email,
             string contactNumber,
             string department,
@@ -136,8 +148,11 @@ namespace TickIT.Controllers
             string? role = "user",
             string? status = "Active")
         {
-            var name = SplitName(fullName);
+            var normalizedFirstName = firstName?.Trim() ?? "";
+            var normalizedLastName = lastName?.Trim() ?? "";
             var normalizedEmail = email?.Trim().ToLowerInvariant() ?? "";
+            var normalizedContactNumber = contactNumber?.Trim() ?? "";
+            var normalizedDepartment = department?.Trim() ?? "";
 
             string normalizedRole;
 
@@ -149,45 +164,119 @@ namespace TickIT.Controllers
             else
                 normalizedRole = "";
 
-            string? error = null;
+            // VALIDATION
 
-            if (name == null)
-                error = "Please enter your first and last name.";
-            else if (string.IsNullOrWhiteSpace(normalizedEmail))
-                error = "Email is required.";
-            else if (string.IsNullOrWhiteSpace(password))
-                error = "Password is required.";
-            else if (password.Length < 8)
-                error = "Password must contain at least 8 characters.";
-            else if (normalizedRole == "")
-                error = "Invalid account role.";
+            if (string.IsNullOrWhiteSpace(normalizedFirstName))
+                ModelState.AddModelError(
+                    "firstName",
+                    "First name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedLastName))
+                ModelState.AddModelError(
+                    "lastName",
+                    "Last name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                ModelState.AddModelError(
+                    "email",
+                    "Email is required.");
             else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
                          .IsValid(normalizedEmail))
-                error = "Please enter a valid email address.";
-            else if (await _context.Users.AnyAsync(user =>
-                         user.Email.ToLower() == normalizedEmail ||
-                         user.Username.ToLower() == normalizedEmail))
-                error = "An account with this email or username already exists.";
+                ModelState.AddModelError(
+                    "email",
+                    "Please enter a valid email address.");
 
-            if (error != null)
+            // CONTACT NUMBER VALIDATION
+
+            if (string.IsNullOrWhiteSpace(normalizedContactNumber))
             {
-                TempData["Error"] = error;
-                return RedirectToAction(nameof(Employees));
+                ModelState.AddModelError(
+                    "contactNumber",
+                    "Contact number is required.");
             }
+            else if (normalizedContactNumber.Length != 11 ||
+                     !normalizedContactNumber.StartsWith("09") ||
+                     !normalizedContactNumber.All(char.IsDigit))
+            {
+                ModelState.AddModelError(
+                    "contactNumber",
+                    "Enter a valid 11-digit mobile number starting with 09.");
+            }
+
+            // DEPARTMENT VALIDATION
+
+            var validDepartments = new[]
+            {
+                "Human Resources",
+                "Finance",
+                "Marketing",
+                "IT",
+                "Operations"
+            };
+
+            if (string.IsNullOrWhiteSpace(normalizedDepartment))
+            {
+                ModelState.AddModelError(
+                    "department",
+                    "Please select a department.");
+            }
+            else if (!validDepartments.Contains(normalizedDepartment))
+            {
+                ModelState.AddModelError(
+                    "department",
+                    "Please select a valid department.");
+            }
+
+            // PASSWORD VALIDATION
+
+            if (string.IsNullOrWhiteSpace(password))
+                ModelState.AddModelError(
+                    "password",
+                    "Password is required.");
+            else if (password.Length < 8)
+                ModelState.AddModelError(
+                    "password",
+                    "Password must contain at least 8 characters.");
+
+            if (string.IsNullOrWhiteSpace(normalizedRole))
+                ModelState.AddModelError(
+                    "",
+                    "Invalid account role.");
+
+            // CHECK DUPLICATE EMAIL
+
+            if (!string.IsNullOrWhiteSpace(normalizedEmail) &&
+                await _context.Users.AnyAsync(user =>
+                    user.Email.ToLower() == normalizedEmail ||
+                    user.Username.ToLower() == normalizedEmail))
+            {
+                ModelState.AddModelError(
+                    "email",
+                    "An account with this email or username already exists.");
+            }
+
+            // RETURN THE SAME VIEW IF VALIDATION FAILS
+
+            if (!ModelState.IsValid)
+            {
+                return await ReturnEmployeeViewWithErrors();
+            }
+
+            // CREATE EMPLOYEE
 
             var newUser = new User
             {
-                FirstName = name.Value.FirstName,
-                LastName = name.Value.LastName,
+                FirstName = normalizedFirstName,
+                LastName = normalizedLastName,
                 Username = normalizedEmail,
                 Email = normalizedEmail,
-                ContactNumber = contactNumber?.Trim() ?? "",
-                Department = string.IsNullOrWhiteSpace(department)
-                    ? "General"
-                    : department.Trim(),
+                ContactNumber = normalizedContactNumber,
+                Department = normalizedDepartment,
                 Role = normalizedRole,
                 AccountStatus = string.Equals(
-                    status, "Active", StringComparison.OrdinalIgnoreCase)
+                    status,
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
                         ? "active"
                         : "inactive"
             };
@@ -201,20 +290,41 @@ namespace TickIT.Controllers
 
                 await _context.SaveChangesAsync();
 
-                TempData["Success"] = "Employee successfully added to the database!";
+                TempData["Success"] =
+                    "Employee successfully added!";
 
                 return RedirectToAction(nameof(Employees));
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
                 _context.ChangeTracker.Clear();
 
-                TempData["Error"] =
-                    "Database error: " + ex.GetBaseException().Message;
+                ModelState.AddModelError(
+                    "",
+                    "Unable to save the employee. Please try again.");
 
-                return RedirectToAction(nameof(Employees));
+                return await ReturnEmployeeViewWithErrors();
             }
         }
+
+        // RELOAD EMPLOYEE LIST WHILE PRESERVING VALIDATION ERRORS
+
+        private async Task<IActionResult> ReturnEmployeeViewWithErrors()
+        {
+            var employees = await _context.Users
+                .AsNoTracking()
+                .Where(user =>
+                    user.Role != "Technician" &&
+                    user.Role != "Admin")
+                .OrderBy(user => user.LastName)
+                .ToListAsync();
+
+            ViewBag.ShowAddEmployeeModal = true;
+
+            return View("ManageEmployees", employees);
+        }
+
+        // ADD TECHNICIAN
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -227,9 +337,15 @@ namespace TickIT.Controllers
             string status = "Active")
         {
             var name = SplitName(fullName);
-            if (name is null || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+
+            if (name is null ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password))
             {
-                ModelState.AddModelError(string.Empty, "Name, email, and password are required.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Name, email, and password are required.");
+
                 return View();
             }
 
@@ -244,23 +360,35 @@ namespace TickIT.Controllers
                 Role = "Technician",
                 AccountStatus = status.ToLowerInvariant()
             };
-            user.PasswordHash = PasswordHasher.HashPassword(user, password);
+
+            user.PasswordHash =
+                PasswordHasher.HashPassword(user, password);
 
             _context.Users.Add(user);
+
             _context.Technicians.Add(new Technician
             {
                 User = user,
                 Specialization = "Technical Support",
-                Availability = status.Equals("Active", StringComparison.OrdinalIgnoreCase) ? "Available" : "Unavailable"
+                Availability = status.Equals(
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase)
+                        ? "Available"
+                        : "Unavailable"
             });
 
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Technicians));
         }
 
-        private static (string FirstName, string LastName)? SplitName(string? fullName)
+        private static (string FirstName, string LastName)? SplitName(
+            string? fullName)
         {
-            var parts = fullName?.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var parts = fullName?
+                .Trim()
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
             return parts is { Length: >= 2 }
                 ? (parts[0], string.Join(' ', parts.Skip(1)))
                 : null;
