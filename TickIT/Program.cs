@@ -43,6 +43,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider
         .GetRequiredService<TickITDbContext>();
 
+    db.Database.Migrate();
+
     if (!db.TicketCategories.Any())
     {
         db.TicketCategories.AddRange(

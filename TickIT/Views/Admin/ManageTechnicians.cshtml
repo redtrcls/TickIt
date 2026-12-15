@@ -8,7 +8,7 @@
     var lastNameValue = ViewData.ModelState["lastName"]?.AttemptedValue ?? "";
     var emailValue = ViewData.ModelState["email"]?.AttemptedValue ?? "";
     var contactValue = ViewData.ModelState["contactNumber"]?.AttemptedValue ?? "";
-    var departmentValue = ViewData.ModelState["department"]?.AttemptedValue ?? "";
+    var departmentValue = ViewData.ModelState["department"]?.AttemptedValue ?? "IT";
     var statusValue = ViewData.ModelState["status"]?.AttemptedValue ?? "Active";
 
     string Title(string? text) => string.IsNullOrEmpty(text) ? "" : char.ToUpper(text[0]) + text[1..].ToLower();
@@ -24,6 +24,19 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/admin/admin-dashboard.css" asp-append-version="true" />
+    <style>
+        .field-error {
+            display: block;
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-group input.is-invalid,
+        .form-group select.is-invalid {
+            border-color: #dc3545;
+        }
+    </style>
 </head>
 <body>
 
@@ -160,7 +173,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <form asp-controller="Admin" asp-action="AddTechnician" method="post">
+                    <form asp-controller="Admin" asp-action="AddTechnician" method="post" novalidate>
                         <div class="form-grid">
                             @Html.AntiForgeryToken()
 
@@ -194,22 +207,37 @@
 
                             <div class="form-group">
                                 <label for="technicianEmail">Email Address</label>
-                                <input type="email" id="technicianEmail" name="email" placeholder="Enter email address" required>
+                                <input type="email" id="technicianEmail" name="email" value="@emailValue" placeholder="Enter email address"
+                                       class="@(ViewData.ModelState["email"]?.Errors.Count > 0 ? "is-invalid" : "")" required>
+                                @Html.ValidationMessage("email", "", new { @class = "field-error" })
                             </div>
 
                             <div class="form-group">
                                 <label for="technicianContact">Contact Number</label>
-                                <input type="text" id="technicianContact" name="contactNumber" placeholder="Enter contact number">
+                                <input type="text" id="technicianContact" name="contactNumber" value="@contactValue"
+                                       placeholder="Enter contact number" maxlength="11" inputmode="numeric"
+                                       class="@(ViewData.ModelState["contactNumber"]?.Errors.Count > 0 ? "is-invalid" : "")" required>
+                                @Html.ValidationMessage("contactNumber", "", new { @class = "field-error" })
                             </div>
 
                             <div class="form-group">
                                 <label for="technicianDepartment">Department</label>
-                                <input type="text" id="technicianDepartment" name="department" value="IT Department" readonly>
+                                <select id="technicianDepartment" name="department"
+                                        class="@(ViewData.ModelState["department"]?.Errors.Count > 0 ? "is-invalid" : "")" required>
+                                    <option value="" disabled selected="@(string.IsNullOrEmpty(departmentValue))">Select department</option>
+                                    @foreach (var department in new[] { "Human Resources", "Finance", "Marketing", "IT", "Operations" })
+                                    {
+                                        <option value="@department" selected="@(departmentValue == department)">@department</option>
+                                    }
+                                </select>
+                                @Html.ValidationMessage("department", "", new { @class = "field-error" })
                             </div>
 
                             <div class="form-group">
                                 <label for="technicianPassword">Password</label>
-                                <input type="password" id="technicianPassword" name="password" placeholder="Enter password" required>
+                                <input type="password" id="technicianPassword" name="password" placeholder="Enter password"
+                                       class="@(ViewData.ModelState["password"]?.Errors.Count > 0 ? "is-invalid" : "")" required>
+                                @Html.ValidationMessage("password", "", new { @class = "field-error" })
                             </div>
 
                             <div class="form-group">
@@ -218,6 +246,7 @@
                                     <option value="Active" selected>Active</option>
                                     <option value="Inactive">Inactive</option>
                                 </select>
+                                @Html.ValidationMessage("status", "", new { @class = "field-error" })
                             </div>
 
                         </div>
