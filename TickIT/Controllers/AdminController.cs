@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -155,7 +155,6 @@ namespace TickIT.Controllers
         }
 
         // REMOVE CATEGORY
-        // Tickets are linked to categories with cascade delete, so removing a
         // category that has tickets would also delete those tickets. Only
         // categories that no ticket uses can be removed.
         [HttpPost]
@@ -427,9 +426,6 @@ namespace TickIT.Controllers
             string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
 
-        // ---------------------------------------------------------------------------
-        // 1. MANAGE EMPLOYEE -> Save Changes / Terminate
-        // ---------------------------------------------------------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditEmployee(
@@ -529,9 +525,6 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Employees));
         }
 
-        // ---------------------------------------------------------------------------
-        // 2. MANAGE TECHNICIAN -> Save Changes / Terminate / Reactivate
-        // ---------------------------------------------------------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditTechnician(
@@ -653,9 +646,6 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Technicians));
         }
 
-        // ---------------------------------------------------------------------------
-        // 3. ALL TICKETS -> Assign / Reassign Technician
-        // ---------------------------------------------------------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignTechnician(int ticketId, int technicianId)

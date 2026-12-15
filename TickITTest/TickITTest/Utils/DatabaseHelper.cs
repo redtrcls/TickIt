@@ -1,4 +1,4 @@
-﻿
+
 using MySqlConnector;
 using Microsoft.AspNetCore.Identity;
 using System;

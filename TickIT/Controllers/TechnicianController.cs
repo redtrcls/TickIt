@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +27,6 @@ namespace TickIT.Controllers
             _context = context;
         }
 
-        // Finds the Technician record linked to the currently logged-in account.
         private async Task<Technician?> GetCurrentTechnicianAsync()
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
@@ -38,7 +37,6 @@ namespace TickIT.Controllers
                 .FirstOrDefaultAsync(technician => technician.UserID == userId);
         }
 
-        // GET: /Technician/Dashboard
         public async Task<IActionResult> Dashboard()
         {
             var technician = await GetCurrentTechnicianAsync();
@@ -54,7 +52,6 @@ namespace TickIT.Controllers
             return View("TechnicianDashboard", tickets);
         }
 
-        // GET: /Technician/AssignedTickets
         public async Task<IActionResult> AssignedTickets()
         {
             var technician = await GetCurrentTechnicianAsync();
@@ -71,7 +68,6 @@ namespace TickIT.Controllers
             return View(tickets);
         }
 
-        // GET: /Technician/TicketDetails/5
         public async Task<IActionResult> TicketDetails(int id)
         {
             var technician = await GetCurrentTechnicianAsync();
@@ -96,7 +92,6 @@ namespace TickIT.Controllers
             return View(ticket);
         }
 
-        // POST: /Technician/UpdateTicketStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateTicketStatus(int id, string status, string? note)
@@ -161,7 +156,6 @@ namespace TickIT.Controllers
                 DateChanged = DateTime.Now
             });
 
-            // Shows up under "Ticket Updates" on the details page.
             var trimmedNote = (note ?? "").Trim();
             if (trimmedNote.Length > 1000)
                 trimmedNote = trimmedNote[..1000];
@@ -202,7 +196,6 @@ namespace TickIT.Controllers
                 : View(technician);
         }
 
-        // POST: /Technician/Availability
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Availability(string availability)
@@ -227,7 +220,6 @@ namespace TickIT.Controllers
             return RedirectToAction(nameof(Availability));
         }
 
-        // GET: /Technician/Profile
         public async Task<IActionResult> Profile()
         {
             var technician = await GetCurrentTechnicianAsync();

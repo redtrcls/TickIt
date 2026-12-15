@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Submit Ticket";
     ViewData["Subtitle"] = "Describe your issue and our IT team will take it from there.";
@@ -26,7 +26,6 @@
             <label for="categoryId">Category <span class="required">*</span></label>
             <select id="categoryId" name="categoryId" required>
                 <option value="" selected disabled>Select a category</option>
-                <!-- TODO: fill from the TicketCategories table (only IsActive = true) -->
                 <option value="1">Hardware</option>
                 <option value="2">Software</option>
                 <option value="3">Network</option>
