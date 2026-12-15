@@ -324,27 +324,66 @@ namespace TickIT.Controllers
             string password,
             string status = "Active")
         {
+            var normalizedFirstName = firstName?.Trim() ?? "";
+            var normalizedLastName = lastName?.Trim() ?? "";
+            var normalizedEmail = email?.Trim().ToLowerInvariant() ?? "";
+            var normalizedContactNumber = contactNumber?.Trim() ?? "";
+            var normalizedDepartment = department?.Trim() ?? "";
 
-            if (string.IsNullOrWhiteSpace(firstName) ||
-                string.IsNullOrWhiteSpace(lastName) ||
-                string.IsNullOrWhiteSpace(email) ||
-                string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(normalizedFirstName))
+                ModelState.AddModelError("firstName", "First name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedLastName))
+                ModelState.AddModelError("lastName", "Last name is required.");
+
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                ModelState.AddModelError("email", "Email is required.");
+            else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(normalizedEmail))
+                ModelState.AddModelError("email", "Please enter a valid email address.");
+
+            if (!IsValidMobile(normalizedContactNumber))
+                ModelState.AddModelError("contactNumber", "Enter a valid 11-digit mobile number starting with 09.");
+
+            if (!ValidDepartments.Contains(normalizedDepartment))
+                ModelState.AddModelError("department", "Please select a valid department.");
+
+            if (string.IsNullOrWhiteSpace(password))
+                ModelState.AddModelError("password", "Password is required.");
+            else if (password.Length < 8)
+                ModelState.AddModelError("password", "Password must contain at least 8 characters.");
+
+            if (!string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(status, "Inactive", StringComparison.OrdinalIgnoreCase))
+                ModelState.AddModelError("status", "Please select a valid account status.");
+
+            if (!string.IsNullOrWhiteSpace(normalizedEmail) &&
+                await _context.Users.AnyAsync(user => user.Email.ToLower() == normalizedEmail))
             {
-                TempData["Error"] =
-                    "First name, last name, email, and password are required.";
+                ModelState.AddModelError("email", "An account with this email already exists.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = string.Join(
+                    " ",
+                    ModelState.Values
+                        .SelectMany(value => value.Errors)
+                        .Select(error => error.ErrorMessage));
 
                 return RedirectToAction(nameof(Technicians));
             }
 
             var user = new User
             {
-                FirstName = firstName.Trim(),
-                LastName = lastName.Trim(),
-                Email = email.Trim().ToLowerInvariant(),
-                ContactNumber = contactNumber?.Trim() ?? "",
-                Department = department?.Trim() ?? "IT Department",
+                FirstName = normalizedFirstName,
+                LastName = normalizedLastName,
+                Email = normalizedEmail,
+                ContactNumber = normalizedContactNumber,
+                Department = normalizedDepartment,
                 Role = "Technician",
-                AccountStatus = status.ToLowerInvariant()
+                AccountStatus = status.Equals("Active", StringComparison.OrdinalIgnoreCase)
+                    ? "active"
+                    : "inactive"
             };
 
             user.PasswordHash =

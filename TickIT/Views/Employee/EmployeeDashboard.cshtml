@@ -47,7 +47,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Resolved</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>@tickets.Count(ticket => ticket.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase) || ticket.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase))</h3>
             <small>Successfully resolved tickets</small>
         </div>
         <div class="stat-icon green-icon">

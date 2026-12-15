@@ -1,4 +1,6 @@
 <Solution>
-  <Project Path="TickIT/TickIT.csproj" />
-  <Project Path="TickIT.Tests/TickIT.Tests.csproj" />
+  <Project Path="TickIT/TickIT.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
+  <Project Path="TickITTest/TickITTest/TickITTest.csproj" Id="d843b94b-82e7-4167-8330-46b7962277a1" />
 </Solution>

@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - TickIT</title>
+
+    <link rel="stylesheet" href="/css/main/account.css" />
+</head>
+<body>
+
+    <main class="account-container">
+
+        <!-- Brand Section -->
+        <section class="brand-section">
+            <div class="brand-content">
+
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 34V27C12 16 21 7 32 7C43 7 52 16 52 27V34"
+                              stroke="currentColor" stroke-width="5"
+                              stroke-linecap="round" />
+                        <rect x="7" y="27" width="10" height="19"
+                              rx="5" fill="currentColor" />
+                        <rect x="47" y="27" width="10" height="19"
+                              rx="5" fill="currentColor" />
+                        <path d="M48 43C48 50 41 54 33 54H28"
+                              stroke="currentColor" stroke-width="4"
+                              stroke-linecap="round" />
+                        <circle cx="25" cy="54" r="3" fill="currentColor" />
+                    </svg>
+                </div>
+
+                <h1>TickIT</h1>
+                <p class="brand-tagline">Track. Resolve. Support.</p>
+
+                <div class="brand-divider"></div>
+
+                <h2 class="brand-heading">
+                    IT support,<br />
+                    made simple.
+                </h2>
+
+                <p class="brand-description">
+                    Your reliable IT Help Desk and
+                    Support Ticketing System.
+                </p>
+            </div>
+        </section>
+
+        <!-- Login Section -->
+        <section class="form-section">
+
+            <div class="account-card">
+
+                <a href="/Home/Landing" class="back-link"
+                   aria-label="Back to landing page">
+                    <svg width="17" height="17" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="2.4" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                    <span>Back to Landing</span>
+                </a>
+
+                <!-- Login Form -->
+                <div class="account-form">
+
+                    <div class="welcome-text">
+                        <span class="welcome-label">WELCOME BACK</span>
+                        <h2>Sign in to TickIT</h2>
+
+
+                    </div>
+
+                    <form method="post" action="/Account/Login">
+
+                        <input name="__RequestVerificationToken" type="hidden" value="CfDJ8PE6x8y8esJCnXJmr1nA7TLQJfWqWZR5Ty1EcqjRCVhaaFnWiBMbWheBnK-EK9Uarc2HCoLshC1Unry-DQ9n9afCakRoTRTrmapJOthCMbumyFVhnHHKck1QlyoYt7v1Q3NNCpqVNIoiEeCHA-umObM" />
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="text"
+                                   id="email"
+                                   name="Email"
+                                   placeholder="Enter your email"
+                                   autocomplete="username"
+                                   required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password"
+                                   id="password"
+                                   name="Password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required />
+                        </div>
+
+                        <button type="submit" class="login-button">
+                            Sign In <span>→</span>
+                        </button>
+
+                    </form>
+
+                    <div class="account-footer">
+                        Don't have an account? Contact your administrator.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
