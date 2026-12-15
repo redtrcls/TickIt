@@ -1,4 +1,4 @@
-﻿@model IReadOnlyList<User>
+@model IReadOnlyList<User>
 
 @{
     var employees = Model ?? Array.Empty<User>();
@@ -455,7 +455,6 @@
                     });
                 }
 
-                // Cancel button: clear fields first, then close modal
                 const cancelButton = document.getElementById("cancelAddEmployee");
 
                 if (cancelButton) {

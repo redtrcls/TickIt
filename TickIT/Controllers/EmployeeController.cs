@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,11 +19,9 @@ namespace TickIT.Controllers
             _context = context;
         }
 
-        // The id of the logged-in requester (set as a claim by AccountController.Login).
         private int? CurrentUserId =>
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
-        // Only ever returns tickets that belong to the given requester.
         private Task<List<SupportTicket>> LoadTicketsAsync(int userId) =>
             _context.SupportTickets
                 .AsNoTracking()
@@ -32,7 +30,6 @@ namespace TickIT.Controllers
                 .OrderByDescending(t => t.DateSubmitted)
                 .ToListAsync();
 
-        // Shared by Submit and Edit so both apply the same rules.
         private async Task<string?> ValidateTicketInputAsync(string subject, int categoryId, string priority, string description)
         {
             if (subject.Length == 0 || description.Length == 0 || priority.Length == 0)
@@ -48,7 +45,6 @@ namespace TickIT.Controllers
             return null;
         }
 
-        // A requester may only change a ticket that is still Open and not yet assigned.
         private static bool IsEditable(SupportTicket t) =>
             t.Status.Equals("Open", StringComparison.OrdinalIgnoreCase) && t.AssignedTechnicianID == null;
 
@@ -60,10 +56,8 @@ namespace TickIT.Controllers
             return View("~/Views/Employee/EmployeeDashboard.cshtml", tickets);
         }
 
-        // My Tickets is the page in Views/Tickets (TicketsController.Index).
         public IActionResult MyTickets() => RedirectToAction("Index", "Tickets");
 
-        // Submitted from the pop-up on the dashboard.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitTicket(string subject, int categoryId, string priority, string description)
@@ -120,7 +114,6 @@ namespace TickIT.Controllers
         {
             if (CurrentUserId is not int userId) return Challenge();
 
-            // Filtering on RequesterID means a requester can never open someone else's ticket.
             var ticket = await _context.SupportTickets
                 .AsNoTracking()
                 .Include(t => t.Category)
@@ -133,7 +126,6 @@ namespace TickIT.Controllers
                 : View("~/Views/Employee/TicketDetails.cshtml", ticket);
         }
 
-        // GET: Requester/EditTicket/5  (only for the requester's own Open, unassigned ticket)
         [HttpGet]
         public async Task<IActionResult> EditTicket(int id)
         {
@@ -159,19 +151,16 @@ namespace TickIT.Controllers
             return View("~/Views/Employee/EditTicket.cshtml", ticket);
         }
 
-        // POST: Requester/EditTicket/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditTicket(int id, string subject, int categoryId, string priority, string description)
         {
             if (CurrentUserId is not int userId) return Challenge();
 
-            // Same ownership filter as everywhere else: other users' tickets are simply "not found".
             var ticket = await _context.SupportTickets
                 .FirstOrDefaultAsync(t => t.TicketID == id && t.RequesterID == userId);
             if (ticket is null) return NotFound();
 
-            // Re-checked on save, in case a technician picked the ticket up in the meantime.
             if (!IsEditable(ticket))
             {
                 TempData["Error"] = "This ticket can no longer be edited because it has been assigned or is no longer open.";
@@ -196,7 +185,6 @@ namespace TickIT.Controllers
             ticket.Description = description;
             ticket.LastUpdated = now;
 
-            // Leave a trace so the technician can see the ticket was changed.
             _context.TicketUpdates.Add(new TicketUpdate
             {
                 TicketID = ticket.TicketID,
@@ -216,7 +204,6 @@ namespace TickIT.Controllers
         {
             if (CurrentUserId is not int userId) return Challenge();
 
-            // The logged-in user's own record, not a fixed demo user.
             var user = await _context.Users
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.UserID == userId);

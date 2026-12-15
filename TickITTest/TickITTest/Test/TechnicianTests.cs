@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.Playwright;
 using MySqlConnector;
 using NUnit.Framework;

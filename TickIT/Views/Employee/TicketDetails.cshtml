@@ -1,4 +1,4 @@
-﻿@model SupportTicket
+@model SupportTicket
 
 @{
     Layout = "~/Views/Employee/EmployeeLayout.cshtml";
@@ -21,7 +21,6 @@
 
     var updates = Model.Updates.OrderBy(u => u.DateUpdated).ToList();
 
-    // The technician records the final resolution as an update of type "Resolution".
     var resolution = updates
         .Where(u => u.UpdateType.Equals("Resolution", StringComparison.OrdinalIgnoreCase))
         .OrderByDescending(u => u.DateUpdated)

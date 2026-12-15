@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -18,7 +18,6 @@ namespace TickIT.Controllers
         {
             _context = context;
         }
-        // GET: Tickets/Index?status=open|in-progress|resolved|closed
         public async Task<IActionResult> Index(string? status)
         {
             var userId = GetCurrentUserId();
@@ -31,7 +30,6 @@ namespace TickIT.Controllers
                 .OrderByDescending(t => t.DateSubmitted)
                 .ToListAsync();
 
-            // Only known filter values are accepted; anything else shows all tickets.
             string? filterStatus = (status ?? "").Trim().ToLowerInvariant() switch
             {
                 "open" => "Open",
@@ -63,13 +61,11 @@ namespace TickIT.Controllers
             return View(new SupportTicket());
         }
 
-        // POST: Tickets/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             [Bind("Subject,CategoryID,Priority,Description")] SupportTicket ticket)
         {
-            // Navigation properties are non-nullable on the model but never posted by the form.
             ModelState.Remove(nameof(SupportTicket.Requester));
             ModelState.Remove(nameof(SupportTicket.Category));
 
@@ -140,7 +136,6 @@ namespace TickIT.Controllers
             ViewBag.Categories = new SelectList(categories, "CategoryID", "CategoryName");
         }
 
-        // The id of the logged-in requester (set as a claim by AccountController.Login).
         private int GetCurrentUserId()
         {
             return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -152,7 +147,6 @@ namespace TickIT.Controllers
             return View();
         }
 
-        // POST: TicketsController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, IFormCollection collection)

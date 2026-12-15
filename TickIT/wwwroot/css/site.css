@@ -1,10 +1,10 @@
 /* ===== TickIT design tokens ===== */
 :root {
-    --ink: #2a1768; /* deep purple for headings */
-    --primary: #5b2fb0; /* buttons, accents */
+    --ink: #2a1768;
+    --primary: #5b2fb0;
     --primary-dark: #4a2495;
     --primary-light: #8a63d9;
-    --tint: #ece6fa; /* icon circles, borders */
+    --tint: #ece6fa;
     --hero-bg: #f5f2fc;
     --body: #4b4668;
     --white: #fff;
