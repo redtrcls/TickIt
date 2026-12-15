@@ -45,9 +45,25 @@
         @RenderBody()
     </main>
 
-    <!-- FOOTER -->
+    <!-- Footer -->
     <footer class="landing-footer">
         <div class="container">
+
+            <div class="cta-banner">
+                <div class="cta-inner">
+                    <div>
+                        <h2>Need IT Support?</h2>
+                        <p>Log in to TickIT and let your IT team assist you with your concerns.</p>
+                    </div>
+
+                    <a class="btn btn-white"
+                       asp-controller="Account"
+                       asp-action="Login">
+                        Get Support <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+
             <div class="landing-footer-inner">
 
                 <div class="footer-column">
@@ -60,11 +76,8 @@
                 </div>
 
                 <div class="footer-column">
-                    <h3>Contact Us</h3>
-                    <p>
-                        Need assistance with your account or an IT concern?
-                        Please contact your company's IT administrator for support.
-                    </p>
+                    <h3>Author</h3>
+                    <p>GHAWS</p>
                 </div>
 
             </div>
@@ -72,6 +85,7 @@
             <div class="landing-footer-bottom">
                 <p>&copy; @DateTime.Now.Year TickIT. All Rights Reserved.</p>
             </div>
+
         </div>
     </footer>
 
