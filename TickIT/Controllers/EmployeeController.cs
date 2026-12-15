@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TickIT.Controllers
 {
@@ -54,14 +55,46 @@ namespace TickIT.Controllers
 
         public async Task<IActionResult> Dashboard()
         {
-            if (CurrentUserId is not int userId) return Challenge();
+            if (CurrentUserId is not int userId)
+                return Challenge();
 
             var tickets = await LoadTicketsAsync(userId);
+
+            var categories = await _context.TicketCategories
+                .AsNoTracking()
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            ViewBag.Categories = categories;
+
             return View("~/Views/Employee/EmployeeDashboard.cshtml", tickets);
         }
 
         // My Tickets is the page in Views/Tickets (TicketsController.Index).
-        public IActionResult MyTickets() => RedirectToAction("Index", "Tickets");
+        public IActionResult MyTickets()
+        {
+            return RedirectToAction(nameof(Dashboard));
+        }
+
+        // Optional full-page ticket form. Uses the same active database categories as the dashboard modal.
+        [HttpGet]
+        public async Task<IActionResult> SubmitTicket()
+        {
+            var categories = await _context.TicketCategories
+                .AsNoTracking()
+                .Where(category => category.IsActive)
+                .OrderBy(category => category.CategoryName)
+                .ToListAsync();
+
+            ViewBag.Categories = new SelectList(
+                categories,
+                "CategoryID",
+                "CategoryName"
+            );
+
+            return View("~/Views/Employee/SubmitTicket.cshtml");
+        }
 
         // Submitted from the pop-up on the dashboard.
         [HttpPost]
@@ -100,19 +133,23 @@ namespace TickIT.Controllers
                 Status = "Open",
                 DateSubmitted = now
             };
+            // Record the initial ticket status.
             ticket.StatusHistory.Add(new TicketStatusHistory
             {
                 ChangedBy = userId,
-                ChangedByUser = requester,   // sets the real foreign key column (ChangedByUserUserID)
+                ChangedByUser = requester,
                 OldStatus = null,
                 NewStatus = "Open",
                 DateChanged = now
             });
 
+            // Save everything to the database.
             _context.SupportTickets.Add(ticket);
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Ticket #{ticket.TicketID} was submitted.";
+
             return RedirectToAction(nameof(Dashboard));
         }
 
@@ -150,11 +187,18 @@ namespace TickIT.Controllers
                 return RedirectToAction(nameof(TicketDetails), new { id });
             }
 
-            ViewBag.Categories = await _context.TicketCategories
+            var categories = await _context.TicketCategories
                 .AsNoTracking()
                 .Where(c => c.IsActive || c.CategoryID == ticket.CategoryID)
                 .OrderBy(c => c.CategoryName)
                 .ToListAsync();
+
+            ViewBag.Categories = new SelectList(
+                categories,
+                "CategoryID",
+                "CategoryName",
+                ticket.CategoryID
+            );
 
             return View("~/Views/Employee/EditTicket.cshtml", ticket);
         }

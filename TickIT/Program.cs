@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = @"C:\Users\edske\source\repos\TickIT"
+});
 
 builder.Services.AddControllersWithViews();
 

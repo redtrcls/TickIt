@@ -109,12 +109,12 @@ namespace TickIT.Controllers
 
             return View("~/Views/Admin/AllTickets.cshtml", tickets);
         }
-        public IActionResult Categories()
+        public async Task<IActionResult> Categories()
         {
-            var categories = _context.TicketCategories
+            var categories = await _context.TicketCategories
                 .AsNoTracking()
                 .OrderBy(category => category.CategoryName)
-                .ToList();
+                .ToListAsync();
 
             return View("~/Views/Admin/ManageCategories.cshtml", categories);
         }
@@ -131,26 +131,40 @@ namespace TickIT.Controllers
             string description,
             string status = "Active")
         {
-            if (string.IsNullOrWhiteSpace(categoryName))
-            {
-                ModelState.AddModelError(
-                    nameof(categoryName),
-                    "Category name is required.");
+            var normalizedName = categoryName?.Trim() ?? "";
 
-                return View("~/Views/Admin/AddCategory.cshtml");
+            if (string.IsNullOrWhiteSpace(normalizedName))
+            {
+                TempData["Error"] = "Category name is required.";
+                return RedirectToAction(nameof(Categories));
+            }
+
+            if (!string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(status, "Inactive", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Please choose a valid category status.";
+                return RedirectToAction(nameof(Categories));
+            }
+
+            var alreadyExists = await _context.TicketCategories
+                .AnyAsync(category => category.CategoryName.ToLower() == normalizedName.ToLower());
+
+            if (alreadyExists)
+            {
+                TempData["Error"] = "A category with that name already exists.";
+                return RedirectToAction(nameof(Categories));
             }
 
             _context.TicketCategories.Add(new TicketCategory
             {
-                CategoryName = categoryName.Trim(),
+                CategoryName = normalizedName,
                 CategoryDescription = description?.Trim(),
-                IsActive = status.Equals(
-                    "Active",
-                    StringComparison.OrdinalIgnoreCase)
+                IsActive = status.Equals("Active", StringComparison.OrdinalIgnoreCase)
             });
 
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = $"Category \"{normalizedName}\" was added successfully.";
             return RedirectToAction(nameof(Categories));
         }
 

@@ -72,58 +72,41 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <form asp-controller="Employee" asp-action="SubmitTicket" method="post" class="ticket-form">
+            <form asp-controller="Employee"
+                  asp-action="SubmitTicket"
+                  method="post"
+                  class="ticket-form">
 
-                <div class="modal-body">
+                @Html.AntiForgeryToken()
 
-                    <div class="form-group full">
-                        <label for="modalSubject">Subject <span class="required">*</span></label>
-                        <input type="text" id="modalSubject" name="subject" maxlength="200"
-                               placeholder="Short summary of the issue" required />
-                    </div>
+                <input type="text"
+                       name="subject"
+                       placeholder="Enter ticket subject"
+                       required />
 
-                    <div class="form-group">
-                        <label for="modalCategoryId">Category <span class="required">*</span></label>
-                        <select id="modalCategoryId" name="categoryId" required>
-                            <option value="" selected disabled>Select a category</option>
-                            <option value="1">Hardware</option>
-                            <option value="2">Software</option>
-                            <option value="3">Network</option>
-                            <option value="4">Account Access</option>
-                            <option value="5">Other</option>
-                        </select>
-                    </div>
+                <select id="modalCategoryId" name="categoryId" required>
+                    <option value="">Select a category</option>
 
-                    <div class="form-group">
-                        <label for="modalPriority">Priority Level <span class="required">*</span></label>
-                        <select id="modalPriority" name="priority" required>
-                            <option value="" selected disabled>Select priority</option>
-                            <option value="Low">Low</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
-                        </select>
-                    </div>
+                    @foreach (var category in (IEnumerable<TickIT.Models.TicketCategory>)ViewBag.Categories)
+                    {
+                        <option value="@category.CategoryID">
+                            @category.CategoryName
+                        </option>
+                    }
+                </select>
 
-                    <div class="form-group full description-field">
-                        <label for="modalDescription">Description <span class="required">*</span></label>
-                        <textarea id="modalDescription" name="description" rows="6"
-                                  placeholder="What happened? Include any error messages." required></textarea>
-                    </div>
+                <select name="priority" required>
+                    <option value="">Select Priority</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
 
-                    <div class="form-note full">
-                        <i class="bi bi-info-circle"></i>
-                        <p>Your ticket starts as <strong>Open</strong> and is assigned to a technician.</p>
-                    </div>
+                <textarea name="description"
+                          placeholder="Describe your issue"
+                          required></textarea>
 
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn-action">
-                        <i class="bi bi-send"></i>
-                        Submit Ticket
-                    </button>
-                </div>
+                <button type="submit">Submit Ticket</button>
 
             </form>
         </div>
