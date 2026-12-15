@@ -93,7 +93,7 @@ namespace TickIT.Controllers
                 "CategoryName"
             );
 
-            return View("~/Views/Employee/SubmitTicket.cshtml");
+            return View("~/Views/Employee/EmployeeDashboard.cshtml");
         }
 
         // Submitted from the pop-up on the dashboard.
@@ -200,7 +200,7 @@ namespace TickIT.Controllers
                 ticket.CategoryID
             );
 
-            return View("~/Views/Employee/EditTicket.cshtml", ticket);
+            return View("~/Views/Employee/EmployeeDashboard.cshtml", ticket);
         }
 
         // POST: Requester/EditTicket/5
