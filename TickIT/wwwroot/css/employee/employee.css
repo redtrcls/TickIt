@@ -384,6 +384,17 @@ body {
     transition: background 0.2s ease;
 }
 
+.tickets-table td a:not(.employee-view-btn) {
+    color: #6846A5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tickets-table td a:not(.employee-view-btn):hover {
+    color: #523586;
+    text-decoration: underline;
+}
+
     .employee-view-btn:hover {
         background: #523586;
         color: #FFFFFF !important;
@@ -572,6 +583,18 @@ body {
 }
 
 /* Status */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
 .status-open {
     background: #F0E8FA;
     color: #6846A5;

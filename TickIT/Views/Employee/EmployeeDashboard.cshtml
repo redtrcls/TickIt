@@ -163,8 +163,20 @@
                     foreach (var ticket in tickets)
                     {
                         <tr>
-                            <td>#@ticket.TicketID</td>
-                            <td>@ticket.Subject</td>
+                            <td>
+                                <a asp-controller="Employee"
+                                   asp-action="TicketDetails"
+                                   asp-route-id="@ticket.TicketID">
+                                    #@ticket.TicketID
+                                </a>
+                            </td>
+                            <td>
+                                <a asp-controller="Employee"
+                                   asp-action="TicketDetails"
+                                   asp-route-id="@ticket.TicketID">
+                                    @ticket.Subject
+                                </a>
+                            </td>
                             <td>@ticket.Category.CategoryName</td>
 
                             <td>

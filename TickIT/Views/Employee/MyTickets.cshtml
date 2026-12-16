@@ -1,0 +1,182 @@
+﻿@model IEnumerable<TickIT.Models.SupportTicket>
+
+@{
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
+    ViewData["Title"] = "My Tickets";
+    ViewData["Subtitle"] = "View and monitor your submitted support requests.";
+    ViewData["Active"] = "MyTickets";
+
+    var tickets = Model.ToList();
+    var activeFilter = ViewBag.StatusFilter as string;
+    var visibleTickets = (ViewBag.FilteredTickets as List<SupportTicket>) ?? tickets;
+    var filters = new Dictionary<string, string>
+    {
+        ["open"] = "Open",
+        ["in-progress"] = "In Progress",
+        ["resolved"] = "Resolved",
+        ["closed"] = "Closed"
+    };
+
+    bool Is(SupportTicket t, string status) => string.Equals(t.Status, status, StringComparison.OrdinalIgnoreCase);
+    string StatusClass(string status) =>
+        status.Equals("In Progress", StringComparison.OrdinalIgnoreCase) ? "progress" : status.ToLowerInvariant();
+}
+
+<!-- STATISTICS -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Tickets</p>
+            <h3>@tickets.Count</h3>
+            <small>All tickets you have submitted</small>
+        </div>
+        <div class="stat-icon purple-icon">
+            <i class="bi bi-ticket-perforated"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Open</p>
+            <h3>@tickets.Count(t => Is(t, "Open"))</h3>
+            <small>Waiting to be handled</small>
+        </div>
+        <div class="stat-icon violet-icon">
+            <i class="bi bi-exclamation-circle"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>In Progress</p>
+            <h3>@tickets.Count(t => Is(t, "In Progress"))</h3>
+            <small>Currently being handled</small>
+        </div>
+        <div class="stat-icon amber-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Resolved</p>
+            <h3>@tickets.Count(t => Is(t, "Resolved") || Is(t, "Closed"))</h3>
+            <small>Successfully resolved tickets</small>
+        </div>
+        <div class="stat-icon green-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+    </div>
+
+</section>
+
+<!-- ALL TICKETS -->
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h4>All Tickets</h4>
+            <p>Select a ticket to see its full details.</p>
+        </div>
+    </div>
+
+    @if (!tickets.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-ticket-perforated"></i>
+            </div>
+            <h3>No tickets yet</h3>
+            <p>
+                You haven't submitted any support requests.
+                <a asp-controller="Employee" asp-action="Dashboard">Submit one from your dashboard.</a>
+            </p>
+        </div>
+    }
+    else
+    {
+        <!-- Filter by status -->
+        <nav class="status-filter" aria-label="Filter tickets by status">
+            <a asp-controller="Employee" asp-action="MyTickets" class="@(activeFilter is null ? "active" : "")">
+                All <span>@tickets.Count</span>
+            </a>
+            @foreach (var f in filters)
+            {
+                <a asp-controller="Employee" asp-action="MyTickets" asp-route-status="@f.Key"
+                   class="@(string.Equals(activeFilter, f.Value, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    @f.Value <span>@tickets.Count(t => Is(t, f.Value))</span>
+                </a>
+            }
+        </nav>
+
+        @if (!visibleTickets.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-funnel"></i>
+                </div>
+                <h3>No @activeFilter tickets</h3>
+                <p>None of your tickets have this status right now.</p>
+
+                <a class="btn-view-ticket"
+                   asp-controller="Employee"
+                   asp-action="MyTickets">
+                    Show All Tickets
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tickets-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date Submitted</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in visibleTickets)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        #@t.TicketID
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        @t.Subject
+                                    </a>
+                                </td>
+                                <td>@t.Category.CategoryName</td>
+                                <td><span class="priority-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
+                                <td><span class="status-@StatusClass(t.Status)">@t.Status</span></td>
+                                <td>@t.DateSubmitted.ToString("MMM d, yyyy")</td>
+                                <td>
+                                    <a class="btn-view-ticket"
+                                       asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+</section>

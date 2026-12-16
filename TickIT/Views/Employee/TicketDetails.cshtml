@@ -6,9 +6,7 @@
     ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
     ViewData["Active"] = "MyTickets";
 
-    var statusClass = Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase)
-        ? "progress"
-        : Model.Status.ToLowerInvariant();
+    var statusClass = Model.Status.Trim().ToLowerInvariant().Replace(" ", "-");
 
     var steps = new[] { "Open", "In Progress", "Resolved", "Closed" };
     var currentStep = Array.FindIndex(steps, s => s.Equals(Model.Status, StringComparison.OrdinalIgnoreCase));

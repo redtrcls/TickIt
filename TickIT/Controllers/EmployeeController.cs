@@ -71,10 +71,37 @@ namespace TickIT.Controllers
             return View("~/Views/Employee/EmployeeDashboard.cshtml", tickets);
         }
 
-        // My Tickets is the page in Views/Tickets (TicketsController.Index).
-        public IActionResult MyTickets()
+        // My Tickets: lists the logged-in requester's tickets, optionally filtered by status.
+        public async Task<IActionResult> MyTickets(string? status)
         {
-            return RedirectToAction(nameof(Dashboard));
+            if (CurrentUserId is not int userId)
+                return Challenge();
+
+            var tickets = await LoadTicketsAsync(userId);
+
+            var statusMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["open"] = "Open",
+                ["in-progress"] = "In Progress",
+                ["resolved"] = "Resolved",
+                ["closed"] = "Closed"
+            };
+
+            string? activeStatus = null;
+            var filtered = tickets;
+
+            if (!string.IsNullOrWhiteSpace(status) && statusMap.TryGetValue(status, out var statusName))
+            {
+                activeStatus = statusName;
+                filtered = tickets
+                    .Where(t => t.Status.Equals(statusName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            ViewBag.StatusFilter = activeStatus;
+            ViewBag.FilteredTickets = filtered;
+
+            return View("~/Views/Employee/MyTickets.cshtml", tickets);
         }
 
         // Optional full-page ticket form. Uses the same active database categories as the dashboard modal.
