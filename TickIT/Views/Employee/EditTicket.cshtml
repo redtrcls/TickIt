@@ -1,0 +1,50 @@
+@model SupportTicket
+
+@{
+    Layout = "~/Views/Employee/EmployeeLayout.cshtml";
+    ViewData["Title"] = "Edit Ticket";
+    ViewData["Subtitle"] = "Update your support request while it is still open.";
+    ViewData["Active"] = "MyTickets";
+}
+
+<a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="back-link">
+    <i class="bi bi-arrow-left"></i>
+    Back to Ticket Details
+</a>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h4>Edit Ticket #@Model.TicketID</h4>
+            <p>Update the details of your open support request.</p>
+        </div>
+    </div>
+
+    <form asp-controller="Employee" asp-action="EditTicket" asp-route-id="@Model.TicketID" method="post" class="ticket-form">
+        @Html.AntiForgeryToken()
+
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" value="@Model.Subject" maxlength="200" required />
+
+        <label for="categoryId">Category</label>
+        <select id="categoryId" name="categoryId" asp-items="ViewBag.Categories" required>
+            <option value="">Select a category</option>
+        </select>
+
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority" required>
+            <option value="">Select Priority</option>
+            <option value="Low" selected="@(Model.Priority == "Low" ? "selected" : null)">Low</option>
+            <option value="Medium" selected="@(Model.Priority == "Medium" ? "selected" : null)">Medium</option>
+            <option value="High" selected="@(Model.Priority == "High" ? "selected" : null)">High</option>
+        </select>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="1000" required>@Model.Description</textarea>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-action">Save Changes</button>
+            <a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</section>

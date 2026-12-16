@@ -20,35 +20,41 @@ namespace TickITTest.Utils
                 return;
 
             var projectPath = FindApplicationProject();
-            _application = Process.Start(new ProcessStartInfo
+
+            var startInfo = new ProcessStartInfo
             {
                 FileName = "dotnet",
                 Arguments = $"run --project \"{projectPath}\" --no-launch-profile --urls \"{BaseUrl}\"",
                 UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
                 CreateNoWindow = true
-            });
+            };
+
+            // Run the app in Development mode and point it at the TEST database.
+            startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+            var testConnection = Environment.GetEnvironmentVariable("TICKIT_TEST_DB_CONNECTION");
+            if (!string.IsNullOrWhiteSpace(testConnection))
+                startInfo.Environment["ConnectionStrings__DefaultConnection"] = testConnection;
+
+            _application = Process.Start(startInfo);
 
             if (_application is null)
                 throw new InvalidOperationException("Could not start the TickIT application.");
 
-            var timeout = DateTime.UtcNow.AddSeconds(30);
+            // First start includes a build and database migration, so allow more time.
+            var timeout = DateTime.UtcNow.AddSeconds(120);
             while (DateTime.UtcNow < timeout)
             {
                 if (_application.HasExited)
-                {
-                    var error = await _application.StandardError.ReadToEndAsync();
-                    throw new InvalidOperationException($"The TickIT application stopped while starting. {error}");
-                }
+                    throw new InvalidOperationException(
+                        "The TickIT application stopped while starting. Check the connection string and that MySQL is running.");
 
                 if (await IsApplicationRunningAsync())
                     return;
 
-                await Task.Delay(250);
+                await Task.Delay(500);
             }
 
-            throw new TimeoutException($"The TickIT application did not start on {BaseUrl} within 30 seconds.");
+            throw new TimeoutException($"The TickIT application did not start on {BaseUrl} within 120 seconds.");
         }
 
         public static void StopApplication()

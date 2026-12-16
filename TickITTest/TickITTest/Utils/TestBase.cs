@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using MySqlConnector;
 using System;
@@ -21,6 +20,14 @@ namespace TickITTest.Utils
         protected const string TechnicianPassword = "Tech123!";
 
         protected readonly DatabaseHelper Db = new();
+
+        public override BrowserNewContextOptions ContextOptions()
+        {
+            return new BrowserNewContextOptions
+            {
+                IgnoreHTTPSErrors = true
+            };
+        }
 
         [OneTimeSetUp]
         public async Task TestFixtureSetupAsync()

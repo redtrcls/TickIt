@@ -80,6 +80,7 @@
                 @Html.AntiForgeryToken()
 
                 <input type="text"
+                       id="modalSubject"
                        name="subject"
                        placeholder="Enter ticket subject"
                        required />
@@ -95,14 +96,15 @@
                     }
                 </select>
 
-                <select name="priority" required>
+                <select id="modalPriority" name="priority" required>
                     <option value="">Select Priority</option>
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
                     <option value="High">High</option>
                 </select>
 
-                <textarea name="description"
+                <textarea id="modalDescription"
+                          name="description"
                           placeholder="Describe your issue"
                           required></textarea>
 

@@ -1,5 +1,4 @@
-﻿
-using MySqlConnector;
+﻿using MySqlConnector;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.IO;
@@ -26,7 +25,9 @@ namespace TickITTest.Utils
         public async Task EnsureTestAccountsAsync()
         {
             var passwordHasher = new PasswordHasher<object>();
+            await EnsureUserAsync("Test", "Admin", "admin@tickit.com", "Admin@12345", "Admin", passwordHasher);
             await EnsureUserAsync("Test", "Employee", "employee@test.com", "Employee123!", "user", passwordHasher);
+            await EnsureUserAsync("Test", "Inactive", "inactive@test.com", "Inactive123!", "user", passwordHasher, "inactive");
             var technicianId = await EnsureUserAsync("Test", "Technician", "technician@test.com", "Tech123!", "Technician", passwordHasher);
 
             var technicianExists = await ExecuteScalarAsync(
@@ -47,7 +48,8 @@ namespace TickITTest.Utils
             string email,
             string password,
             string role,
-            PasswordHasher<object> passwordHasher)
+            PasswordHasher<object> passwordHasher,
+            string accountStatus = "active")
         {
             var existing = await ExecuteScalarAsync(
                 "SELECT UserID FROM Users WHERE Email=@email LIMIT 1",
@@ -59,12 +61,13 @@ namespace TickITTest.Utils
             var passwordHash = passwordHasher.HashPassword(new object(), password);
             await ExecuteAsync(
                 "INSERT INTO Users (FirstName, LastName, Email, PasswordHash, ContactNumber, Department, Role, AccountStatus) " +
-                "VALUES (@firstName, @lastName, @email, @passwordHash, '09123456789', 'IT Department', @role, 'active')",
+                "VALUES (@firstName, @lastName, @email, @passwordHash, '09123456789', 'IT Department', @role, @status)",
                 P("@firstName", firstName),
                 P("@lastName", lastName),
                 P("@email", email),
                 P("@passwordHash", passwordHash),
-                P("@role", role));
+                P("@role", role),
+                P("@status", accountStatus));
 
             return Convert.ToInt32(await ExecuteScalarAsync("SELECT UserID FROM Users WHERE Email=@email LIMIT 1", P("@email", email)));
         }

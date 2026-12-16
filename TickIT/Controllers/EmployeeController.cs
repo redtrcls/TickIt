@@ -227,7 +227,7 @@ namespace TickIT.Controllers
                 ticket.CategoryID
             );
 
-            return View("~/Views/Employee/EmployeeDashboard.cshtml", ticket);
+            return View("~/Views/Employee/EditTicket.cshtml", ticket);
         }
 
         // POST: Requester/EditTicket/5
