@@ -439,7 +439,8 @@ namespace TickIT.Controllers
 
         private static bool IsFinished(string? status) =>
             string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
+            string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(status, "Cancelled", StringComparison.OrdinalIgnoreCase);
 
         // ---------------------------------------------------------------------------
         // 1. MANAGE EMPLOYEE -> Save Changes / Terminate
@@ -682,7 +683,7 @@ namespace TickIT.Controllers
 
             if (IsFinished(ticket.Status))
             {
-                TempData["Error"] = "Resolved or closed tickets can't be reassigned.";
+                TempData["Error"] = "Resolved, closed, or cancelled tickets can't be assigned.";
                 return RedirectToAction(nameof(Tickets));
             }
 

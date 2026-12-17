@@ -201,6 +201,35 @@ namespace TickITTest.Test
             Assert.That(Convert.ToInt32(noteCount), Is.GreaterThan(0));
         }
 
+        [Test]
+        public async Task TC18A_TechnicianCannotResolveOpenTicketDirectly()
+        {
+            int id = await CreateTicketAsync();
+
+            await LoginAsTechnicianAsync();
+            await Page.GotoAsync($"{BaseUrl}/Technician/TicketDetails/{id}");
+
+            Assert.That(
+                await Page.Locator("#ticketStatus option[value='Resolved']").IsDisabledAsync(),
+                Is.True,
+                "Resolved must be disabled while the ticket is Open.");
+
+            var status = await GetValueAsync(
+                "SELECT Status FROM supporttickets WHERE TicketID=@id",
+                Param("@id", id));
+
+            Assert.That(status?.ToString(), Is.EqualTo("Open"));
+
+            await UpdateStatusAsync(id, "In Progress", "Work started.");
+            await UpdateStatusAsync(id, "Resolved", "Issue resolved.");
+
+            status = await GetValueAsync(
+                "SELECT Status FROM supporttickets WHERE TicketID=@id",
+                Param("@id", id));
+
+            Assert.That(status?.ToString(), Is.EqualTo("Resolved"));
+        }
+
         // TC-19 - TRK-7 to TRK-10
         [Test]
         public async Task TC19_StatusChangesAreRecordedWithDates()

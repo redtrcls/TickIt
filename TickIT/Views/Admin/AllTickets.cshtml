@@ -376,7 +376,7 @@
                 var submit = document.getElementById("assignTechnicianButton");
                 var note = document.getElementById("assignNote");
                 var status = (button.dataset.status || "").toLowerCase();
-                var finished = status === "resolved" || status === "closed";
+                var finished = status === "resolved" || status === "closed" || status === "cancelled";
                 var hasOptions = select.options.length > 1;
                 var currentId = button.dataset.technicianId || "";
 

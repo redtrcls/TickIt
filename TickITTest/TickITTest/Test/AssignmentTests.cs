@@ -293,7 +293,7 @@ namespace TickITTest.Test
                 Convert.ToInt32(reassigned),
                 Is.EqualTo(secondTechId));
 
-            foreach (string status in new[] { "Resolved", "Closed" })
+            foreach (string status in new[] { "Resolved", "Closed", "Cancelled" })
             {
                 int finishedTicketId = await CreateTicketAsync(status);
 

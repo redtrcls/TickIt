@@ -13,6 +13,7 @@
 
     var canEdit = Model.Status.Equals("Open", StringComparison.OrdinalIgnoreCase)
                   && Model.AssignedTechnicianID == null;
+    var canCancel = Model.Status.Equals("Open", StringComparison.OrdinalIgnoreCase);
 
     var isFinished = Model.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase)
                      || Model.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase);
@@ -51,6 +52,21 @@
                     <i class="bi bi-pencil-square"></i>
                     Edit Ticket
                 </a>
+            }
+
+            @if (canCancel)
+            {
+                <form asp-controller="Employee"
+                      asp-action="CancelTicket"
+                      asp-route-id="@Model.TicketID"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this ticket?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cancel-ticket-button">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel Ticket
+                    </button>
+                </form>
             }
         </div>
     </div>

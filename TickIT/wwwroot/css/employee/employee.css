@@ -5,6 +5,27 @@
     box-sizing: border-box;
 }
 
+.cancel-ticket-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border: 1px solid #E1B7B2;
+    border-radius: 8px;
+    background: #FFF8F7;
+    color: #B3382C;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cancel-ticket-button:hover {
+    border-color: #B3382C;
+    background: #FCE9E7;
+}
+
 body {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #F3F4F8;
@@ -483,6 +504,36 @@ body {
     cursor: pointer;
 }
 
+.submit-ticket-modal .submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 142px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #6846A5;
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.submit-ticket-modal .submit-button:hover {
+    background: #2E1A5B;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.submit-ticket-modal .submit-button:focus-visible {
+    outline: 3px solid rgba(104, 70, 165, 0.25);
+    outline-offset: 2px;
+}
+
 @media (max-width: 576px) {
     .submit-ticket-modal .modal-header,
     .submit-ticket-modal .modal-body,
@@ -556,7 +607,8 @@ body {
         .tickets-table td .status-in-progress,
         .tickets-table td .status-progress,
         .tickets-table td .status-resolved,
-        .tickets-table td .status-closed {
+        .tickets-table td .status-closed,
+        .tickets-table td .status-cancelled {
             display: inline-block;
             padding: 5px 11px;
             border-radius: 20px;
@@ -614,6 +666,11 @@ body {
 .status-closed {
     background: #ECEAF0;
     color: #6B6678;
+}
+
+.status-cancelled {
+    background: #FCE9E7;
+    color: #B3382C;
 }
 
 /* Empty State */

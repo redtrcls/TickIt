@@ -84,7 +84,8 @@ namespace TickIT.Controllers
                 ["open"] = "Open",
                 ["in-progress"] = "In Progress",
                 ["resolved"] = "Resolved",
-                ["closed"] = "Closed"
+                ["closed"] = "Closed",
+                ["cancelled"] = "Cancelled"
             };
 
             string? activeStatus = null;
@@ -108,19 +109,7 @@ namespace TickIT.Controllers
         [HttpGet]
         public async Task<IActionResult> SubmitTicket()
         {
-            var categories = await _context.TicketCategories
-                .AsNoTracking()
-                .Where(category => category.IsActive)
-                .OrderBy(category => category.CategoryName)
-                .ToListAsync();
-
-            ViewBag.Categories = new SelectList(
-                categories,
-                "CategoryID",
-                "CategoryName"
-            );
-
-            return View("~/Views/Employee/EmployeeDashboard.cshtml");
+            return RedirectToAction(nameof(Dashboard));
         }
 
         // Submitted from the pop-up on the dashboard.
@@ -178,6 +167,51 @@ namespace TickIT.Controllers
             TempData["Success"] = $"Ticket #{ticket.TicketID} was submitted.";
 
             return RedirectToAction(nameof(Dashboard));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelTicket(int id)
+        {
+            if (CurrentUserId is not int userId)
+                return Challenge();
+
+            var ticket = await _context.SupportTickets
+                .FirstOrDefaultAsync(item => item.TicketID == id && item.RequesterID == userId);
+
+            if (ticket is null)
+                return NotFound();
+
+            if (!ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Only open tickets can be cancelled.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            var requester = await _context.Users.FindAsync(userId);
+            if (requester is null)
+                return Challenge();
+
+            var oldStatus = ticket.Status;
+            var now = DateTime.Now;
+
+            ticket.Status = "Cancelled";
+            ticket.LastUpdated = now;
+
+            _context.TicketStatusHistories.Add(new TicketStatusHistory
+            {
+                TicketID = ticket.TicketID,
+                ChangedBy = userId,
+                ChangedByUser = requester,
+                OldStatus = oldStatus,
+                NewStatus = "Cancelled",
+                DateChanged = now
+            });
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Ticket #{ticket.TicketID} was cancelled.";
+            return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
         public async Task<IActionResult> TicketDetails(int id)
