@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using MySqlConnector;
 using NUnit.Framework;
 using TickITTest.Utils;
@@ -64,9 +63,7 @@ namespace TickITTest.Test
             await Page.Locator("#technicianPassword").FillAsync(TechPassword);
 
             await Page.Locator(
-                "#addTechnicianModal button[type='submit']").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                "#addTechnicianModal button[type='submit']").ClickAndWaitForPageAsync();
 
             techId = Convert.ToInt32(await QueryAsync(
                 @"SELECT TechnicianID FROM technicians t
@@ -99,9 +96,7 @@ namespace TickITTest.Test
 
             await Page.Locator(
                 "#editTechnicianTerminateConfirm button[type='submit']")
-                .ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                .ClickAndWaitForPageAsync();
         }
 
         private async Task<int> CreateTicketAsync(
@@ -210,9 +205,7 @@ namespace TickITTest.Test
                 .FillAsync("Updated");
 
             await Page.Locator(
-                "#editTechnicianModal .save-user-button").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                "#editTechnicianModal .save-user-button").ClickAndWaitForPageAsync();
 
             Assert.That(await UserAsync("FirstName"), Is.EqualTo("Updated"));
 
@@ -224,8 +217,7 @@ namespace TickITTest.Test
 
             await EditModalAsync();
 
-            await Page.Locator("#editTechnicianReactivate").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("#editTechnicianReactivate").ClickAndWaitForPageAsync();
 
             Assert.That(
                 await UserAsync("AccountStatus"),
@@ -251,8 +243,7 @@ namespace TickITTest.Test
                 await techPage.GotoAsync($"{BaseUrl}/Account/Login");
                 await techPage.Locator("input[name='Email']").FillAsync(email);
                 await techPage.Locator("input[name='Password']").FillAsync(TechPassword);
-                await techPage.Locator("button[type='submit']").ClickAsync();
-                await techPage.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await techPage.Locator("button[type='submit']").ClickAndWaitForPageAsync();
 
                 await techPage.GotoAsync(
                     $"{BaseUrl}/Technician/Availability");
@@ -272,8 +263,7 @@ namespace TickITTest.Test
                 await techPage.Locator(
                     "input[name='availability'][value='Busy']").CheckAsync();
 
-                await techPage.Locator("button.save-button").ClickAsync();
-                await techPage.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await techPage.Locator("button.save-button").ClickAndWaitForPageAsync();
 
                 Assert.That(
                     await TechAsync("Availability"),

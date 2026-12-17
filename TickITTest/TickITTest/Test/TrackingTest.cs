@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using MySqlConnector;
 using NUnit.Framework;
 using TickITTest.Utils;
@@ -104,9 +103,7 @@ namespace TickITTest.Test
                 .SelectOptionAsync(new SelectOptionValue { Label = status });
 
             await Page.Locator("#ticketNote").FillAsync(note);
-            await Page.Locator("button.update-button").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("button.update-button").ClickAndWaitForPageAsync();
         }
 
         [TearDown]

@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using NUnit.Framework;
 using TickITTest.Pages;
 using TickITTest.Utils;
@@ -83,9 +82,7 @@ namespace TickITTest.Test
                 await Page.Locator("#technicianPassword").FillAsync(techPassword);
 
                 await Page.Locator(
-                    "#addTechnicianModal button[type='submit']").ClickAsync();
-
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                    "#addTechnicianModal button[type='submit']").ClickAndWaitForPageAsync();
 
                 techId = Convert.ToInt32(await GetValueAsync(
                     @"SELECT TechnicianID

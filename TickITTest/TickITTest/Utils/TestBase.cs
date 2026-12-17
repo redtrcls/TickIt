@@ -51,9 +51,7 @@ namespace TickITTest.Utils
             await Page.Locator("input[name='Email']").FillAsync(email);
             await Page.Locator("input[name='Password']").FillAsync(password);
 
-            await Page.Locator("button[type='submit']").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         protected async Task LoginAsAdminAsync()

@@ -53,8 +53,7 @@ namespace TickITTest.Test
             await modal.Locator("#employeeDepartment")
                 .SelectOptionAsync(new SelectOptionValue { Label = "IT" });
             await modal.Locator("#employeePassword").FillAsync("Requester123!");
-            await modal.Locator("button[type='submit']").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await modal.Locator("button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         private async Task AddTechnician(string email)
@@ -68,8 +67,7 @@ namespace TickITTest.Test
             await modal.Locator("#technicianEmail").FillAsync(email);
             await modal.Locator("#technicianContact").FillAsync("09123456789");
             await modal.Locator("#technicianPassword").FillAsync("Technician123!");
-            await modal.Locator("button[type='submit']").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await modal.Locator("button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         private async Task AddCategory(string name)
@@ -80,8 +78,7 @@ namespace TickITTest.Test
             var modal = Page.Locator("#addCategoryModal");
             await modal.Locator("#categoryName").FillAsync(name);
             await modal.Locator("#description").FillAsync("Admin test category");
-            await modal.Locator("button[type='submit']").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await modal.Locator("button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         private async Task DeleteRequester(string email)
@@ -136,8 +133,7 @@ namespace TickITTest.Test
 
                 await modal.Locator("#editEmployeeFirstName").FillAsync("Updated");
                 await modal.Locator("#editEmployeePassword").FillAsync("Updated123!");
-                await modal.Locator(".save-user-button").ClickAsync();
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await modal.Locator(".save-user-button").ClickAndWaitForPageAsync();
 
                 Assert.That((await DB(
                     "SELECT FirstName FROM users WHERE Email=@e",
@@ -152,8 +148,7 @@ namespace TickITTest.Test
 
                 await modal.Locator("#editEmployeeStatus")
                     .SelectOptionAsync(new SelectOptionValue { Label = "Inactive" });
-                await modal.Locator(".save-user-button").ClickAsync();
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await modal.Locator(".save-user-button").ClickAndWaitForPageAsync();
 
                 Assert.That((await DB(
                     "SELECT AccountStatus FROM users WHERE Email=@e",
@@ -186,8 +181,7 @@ namespace TickITTest.Test
                 var edit = Page.Locator("#editTechnicianModal");
 
                 await edit.Locator("#editTechnicianFirstName").FillAsync("Updated");
-                await edit.Locator(".save-user-button").ClickAsync();
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await edit.Locator(".save-user-button").ClickAndWaitForPageAsync();
 
                 Assert.That((await DB(
                     "SELECT FirstName FROM users WHERE Email=@e",
@@ -202,8 +196,7 @@ namespace TickITTest.Test
 
                 await edit.Locator("#editTechnicianTerminate").ClickAsync();
                 await Page.Locator(
-                    "#editTechnicianTerminateConfirm .terminate-confirm-button").ClickAsync();
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                    "#editTechnicianTerminateConfirm .terminate-confirm-button").ClickAndWaitForPageAsync();
 
                 Assert.That((await DB(
                     "SELECT AccountStatus FROM users WHERE Email=@e",
@@ -214,8 +207,7 @@ namespace TickITTest.Test
                     .Filter(new LocatorFilterOptions { HasText = email });
 
                 await row.Locator(".table-action-button").First.ClickAsync();
-                await Page.Locator("#editTechnicianReactivate").ClickAsync();
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await Page.Locator("#editTechnicianReactivate").ClickAndWaitForPageAsync();
 
                 Assert.That((await DB(
                     "SELECT AccountStatus FROM users WHERE Email=@e",
@@ -298,7 +290,7 @@ namespace TickITTest.Test
 
                 await row.Locator(".table-action-button").ClickAsync();
                 await Page.Locator(
-                    "#removeCategoryModal .terminate-confirm-button").ClickAsync();
+                    "#removeCategoryModal .terminate-confirm-button").ClickAndWaitForPageAsync();
 
                 Assert.That(Convert.ToInt32(await DB(
                     "SELECT COUNT(*) FROM ticketcategories WHERE CategoryID=@id",

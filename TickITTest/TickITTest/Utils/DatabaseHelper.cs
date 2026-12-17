@@ -56,7 +56,20 @@ namespace TickITTest.Utils
                 P("@email", email));
 
             if (existing is not null)
+            {
+                // Reset our own @test.com accounts so leftover data cannot break logins.
+                if (email.EndsWith("@test.com"))
+                {
+                    await ExecuteAsync(
+                        "UPDATE Users SET PasswordHash=@passwordHash, Role=@role, AccountStatus=@status WHERE Email=@email",
+                        P("@passwordHash", passwordHasher.HashPassword(new object(), password)),
+                        P("@role", role),
+                        P("@status", accountStatus),
+                        P("@email", email));
+                }
+
                 return Convert.ToInt32(existing);
+            }
 
             var passwordHash = passwordHasher.HashPassword(new object(), password);
             await ExecuteAsync(
