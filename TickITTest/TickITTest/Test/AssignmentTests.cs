@@ -12,9 +12,6 @@ namespace TickITTest.Test
     [NonParallelizable]
     public class AssignmentTests : TestBase
     {
-        private const string TechnicianEmail = "technician@test.com";
-        private const string TechnicianPassword = "Tech123!";
-
         private readonly List<int> ticketIds = new();
         private int secondTechId;
         private string secondTechEmail = "";
