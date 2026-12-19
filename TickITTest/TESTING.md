@@ -26,13 +26,14 @@ The account must be able to create and modify tables. The application applies EF
 
 ## Application URL
 
-The tests start TickIT automatically. The default URL is `https://localhost:7047`. To use another port or HTTP, set:
+The tests start one TickIT process for the whole test run. The default URL is `http://localhost:7147`, separate from the development launch profile and independent of a local HTTPS certificate. If that port is occupied, the harness selects a free loopback port rather than attaching to the existing server. To request another URL, set:
 
 ```powershell
 $env:TICKIT_TEST_BASE_URL = "http://localhost:5167"
 ```
 
-The URL must be reachable from the same device running the tests. For HTTPS, trust or ignore the local development certificate as configured by the Playwright tests.
+The URL must be reachable from the same device running the tests. The harness always starts its own application process with the test database connection.
+The app's Visual Studio launch-profile ports (`http://localhost:5167` and `https://localhost:7047`) are reserved; if either is configured as the test URL, the harness uses the dedicated `http://localhost:7147` test URL instead.
 
 ## Run
 
