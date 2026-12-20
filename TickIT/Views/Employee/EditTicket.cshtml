@@ -1,68 +1,50 @@
-﻿@model SupportTicket
+@model SupportTicket
 
 @{
     Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Edit Ticket";
-    ViewData["Subtitle"] = "You can edit a ticket until a technician is assigned to it.";
+    ViewData["Subtitle"] = "Update your support request while it is still open.";
     ViewData["Active"] = "MyTickets";
-
-    var categories = (ViewBag.Categories as IEnumerable<TicketCategory>) ?? Enumerable.Empty<TicketCategory>();
 }
 
 <a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="back-link">
     <i class="bi bi-arrow-left"></i>
-    Back to Ticket #@Model.TicketID
+    Back to Ticket Details
 </a>
 
 <section class="panel">
-
     <div class="section-heading">
         <div>
             <h4>Edit Ticket #@Model.TicketID</h4>
-            <p>Fields marked with <span class="required">*</span> are required.</p>
+            <p>Update the details of your open support request.</p>
         </div>
     </div>
 
     <form asp-controller="Employee" asp-action="EditTicket" asp-route-id="@Model.TicketID" method="post" class="ticket-form">
+        @Html.AntiForgeryToken()
 
-        <div class="form-group full">
-            <label for="subject">Subject <span class="required">*</span></label>
-            <input type="text" id="subject" name="subject" maxlength="200" value="@Model.Subject" required />
-        </div>
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" value="@Model.Subject" maxlength="200" required />
 
-        <div class="form-group">
-            <label for="categoryId">Category <span class="required">*</span></label>
-            <select id="categoryId" name="categoryId" required>
-                @foreach (var category in categories)
-                {
-                    <option value="@category.CategoryID" selected="@(category.CategoryID == Model.CategoryID)">@category.CategoryName</option>
-                }
-            </select>
-        </div>
+        <label for="categoryId">Category</label>
+        <select id="categoryId" name="categoryId" asp-items="ViewBag.Categories" required>
+            <option value="">Select a category</option>
+        </select>
 
-        <div class="form-group">
-            <label for="priority">Priority Level <span class="required">*</span></label>
-            <select id="priority" name="priority" required>
-                @foreach (var level in new[] { "Low", "Medium", "High" })
-                {
-                    <option value="@level" selected="@level.Equals(Model.Priority, StringComparison.OrdinalIgnoreCase)">@level</option>
-                }
-            </select>
-        </div>
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority" required>
+            <option value="">Select Priority</option>
+            <option value="Low" selected="@(Model.Priority == "Low" ? "selected" : null)">Low</option>
+            <option value="Medium" selected="@(Model.Priority == "Medium" ? "selected" : null)">Medium</option>
+            <option value="High" selected="@(Model.Priority == "High" ? "selected" : null)">High</option>
+        </select>
 
-        <div class="form-group full">
-            <label for="description">Description <span class="required">*</span></label>
-            <textarea id="description" name="description" rows="6" maxlength="1000" required>@Model.Description</textarea>
-        </div>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="1000" required>@Model.Description</textarea>
 
-        <div class="form-actions full">
-            <button type="submit" class="btn-action">
-                <i class="bi bi-check-lg"></i>
-                Save Changes
-            </button>
+        <div class="form-actions">
+            <button type="submit" class="btn-action">Save Changes</button>
             <a asp-controller="Employee" asp-action="TicketDetails" asp-route-id="@Model.TicketID" class="btn-cancel">Cancel</a>
         </div>
-
     </form>
-
 </section>

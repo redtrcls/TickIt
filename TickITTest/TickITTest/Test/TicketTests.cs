@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using NUnit.Framework;
 using TickITTest.Utils;
 using System;
@@ -37,9 +36,7 @@ namespace TickITTest.Test
                 .FillAsync("Testing ticket functionality.");
 
             await Page.Locator(
-                "#submitTicketModal button[type='submit']").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                "#submitTicketModal button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         private async Task<ILocator> FindTicketAsync(string subject)
@@ -172,9 +169,7 @@ namespace TickITTest.Test
             await Page.Locator("textarea[name='description']")
                 .FillAsync("Updated ticket description.");
 
-            await Page.Locator("form.ticket-form button[type='submit']").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("form.ticket-form button[type='submit']").ClickAndWaitForPageAsync();
 
             Assert.That(
                 Page.Url,

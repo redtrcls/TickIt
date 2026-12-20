@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using MySqlConnector;
 using NUnit.Framework;
@@ -185,9 +184,7 @@ namespace TickITTest.Test
                 await Page.Locator("#technicianPassword").FillAsync(password);
 
                 await Page.Locator(
-                    "#addTechnicianModal button[type='submit']").ClickAsync();
-
-                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                    "#addTechnicianModal button[type='submit']").ClickAndWaitForPageAsync();
 
                 techId = Convert.ToInt32(await GetValueAsync(
                     @"SELECT TechnicianID

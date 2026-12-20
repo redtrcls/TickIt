@@ -98,12 +98,12 @@
     {
         <!-- Filter by status -->
         <nav class="status-filter" aria-label="Filter tickets by status">
-            <a asp-controller="Tickets" asp-action="Index" class="@(activeFilter is null ? "active" : "")">
+            <a asp-controller="Employee" asp-action="MyTickets" class="@(activeFilter is null ? "active" : "")">
                 All <span>@tickets.Count</span>
             </a>
             @foreach (var f in filters)
             {
-                <a asp-controller="Tickets" asp-action="Index" asp-route-status="@f.Key"
+                <a asp-controller="Employee" asp-action="MyTickets" asp-route-status="@f.Key"
                    class="@(string.Equals(activeFilter, f.Value, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                     @f.Value <span>@tickets.Count(t => Is(t, f.Value))</span>
                 </a>
@@ -120,8 +120,8 @@
                 <p>None of your tickets have this status right now.</p>
 
                 <a class="btn-view-ticket"
-                   asp-controller="Tickets"
-                   asp-action="Index">
+                   asp-controller="Employee"
+                   asp-action="MyTickets">
                     Show All Tickets
                 </a>
             </div>
@@ -145,8 +145,20 @@
                         @foreach (var t in visibleTickets)
                         {
                             <tr>
-                                <td>#@t.TicketID</td>
-                                <td>@t.Subject</td>
+                                <td>
+                                    <a asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        #@t.TicketID
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-controller="Employee"
+                                       asp-action="TicketDetails"
+                                       asp-route-id="@t.TicketID">
+                                        @t.Subject
+                                    </a>
+                                </td>
                                 <td>@t.Category.CategoryName</td>
                                 <td><span class="priority-@t.Priority.ToLowerInvariant()">@t.Priority</span></td>
                                 <td><span class="status-@StatusClass(t.Status)">@t.Status</span></td>

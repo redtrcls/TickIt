@@ -191,9 +191,14 @@
                             <select id="ticketStatus" name="status">
                                 <option value="Open" selected="@IsStatus("Open")">Open</option>
                                 <option value="In Progress" selected="@IsStatus("In Progress")">In Progress</option>
-                                <option value="Resolved" selected="@IsStatus("Resolved")">Resolved</option>
-                                <option value="Closed" selected="@IsStatus("Closed")">Closed</option>
+                                <option value="Resolved" selected="@IsStatus("Resolved")" disabled="@IsStatus("Open")">Resolved</option>
+                                <option value="Closed" selected="@IsStatus("Closed")" disabled="@IsStatus("Open")">Closed</option>
                             </select>
+
+                            @if (IsStatus("Open"))
+                            {
+                                <p class="update-note">Move the ticket to In Progress before marking it as Resolved or Closed.</p>
+                            }
 
                             <label for="ticketNote" style="margin-top:14px;">Note (optional)</label>
                             <textarea id="ticketNote" name="note" rows="3" maxlength="1000" placeholder="Add a short note about this change"></textarea>

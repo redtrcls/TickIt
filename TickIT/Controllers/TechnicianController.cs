@@ -132,6 +132,14 @@ namespace TickIT.Controllers
                 return RedirectToAction(nameof(TicketDetails), new { id });
             }
 
+            // An open ticket must go through "In Progress" before it can be finished.
+            if (oldStatus.Equals("Open", StringComparison.OrdinalIgnoreCase) &&
+                (chosenStatus == "Resolved" || chosenStatus == "Closed"))
+            {
+                TempData["Error"] = "Set this ticket to In Progress before marking it as Resolved or Closed.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
             ticket.Status = chosenStatus;
             ticket.LastUpdated = DateTime.Now;
 

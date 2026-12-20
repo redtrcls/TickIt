@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TickIT.Data;
 using TickIT.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TickIT.Controllers
 {
@@ -54,14 +55,62 @@ namespace TickIT.Controllers
 
         public async Task<IActionResult> Dashboard()
         {
-            if (CurrentUserId is not int userId) return Challenge();
+            if (CurrentUserId is not int userId)
+                return Challenge();
 
             var tickets = await LoadTicketsAsync(userId);
+
+            var categories = await _context.TicketCategories
+                .AsNoTracking()
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            ViewBag.Categories = categories;
+
             return View("~/Views/Employee/EmployeeDashboard.cshtml", tickets);
         }
 
-        // My Tickets is the page in Views/Tickets (TicketsController.Index).
-        public IActionResult MyTickets() => RedirectToAction("Index", "Tickets");
+        // My Tickets: lists the logged-in requester's tickets, optionally filtered by status.
+        public async Task<IActionResult> MyTickets(string? status)
+        {
+            if (CurrentUserId is not int userId)
+                return Challenge();
+
+            var tickets = await LoadTicketsAsync(userId);
+
+            var statusMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["open"] = "Open",
+                ["in-progress"] = "In Progress",
+                ["resolved"] = "Resolved",
+                ["closed"] = "Closed",
+                ["cancelled"] = "Cancelled"
+            };
+
+            string? activeStatus = null;
+            var filtered = tickets;
+
+            if (!string.IsNullOrWhiteSpace(status) && statusMap.TryGetValue(status, out var statusName))
+            {
+                activeStatus = statusName;
+                filtered = tickets
+                    .Where(t => t.Status.Equals(statusName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            ViewBag.StatusFilter = activeStatus;
+            ViewBag.FilteredTickets = filtered;
+
+            return View("~/Views/Employee/MyTickets.cshtml", tickets);
+        }
+
+        // Optional full-page ticket form. Uses the same active database categories as the dashboard modal.
+        [HttpGet]
+        public async Task<IActionResult> SubmitTicket()
+        {
+            return RedirectToAction(nameof(Dashboard));
+        }
 
         // Submitted from the pop-up on the dashboard.
         [HttpPost]
@@ -100,20 +149,69 @@ namespace TickIT.Controllers
                 Status = "Open",
                 DateSubmitted = now
             };
+            // Record the initial ticket status.
             ticket.StatusHistory.Add(new TicketStatusHistory
             {
                 ChangedBy = userId,
-                ChangedByUser = requester,   // sets the real foreign key column (ChangedByUserUserID)
+                ChangedByUser = requester,
                 OldStatus = null,
                 NewStatus = "Open",
                 DateChanged = now
             });
 
+            // Save everything to the database.
             _context.SupportTickets.Add(ticket);
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Ticket #{ticket.TicketID} was submitted.";
+
             return RedirectToAction(nameof(Dashboard));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelTicket(int id)
+        {
+            if (CurrentUserId is not int userId)
+                return Challenge();
+
+            var ticket = await _context.SupportTickets
+                .FirstOrDefaultAsync(item => item.TicketID == id && item.RequesterID == userId);
+
+            if (ticket is null)
+                return NotFound();
+
+            if (!ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Only open tickets can be cancelled.";
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            var requester = await _context.Users.FindAsync(userId);
+            if (requester is null)
+                return Challenge();
+
+            var oldStatus = ticket.Status;
+            var now = DateTime.Now;
+
+            ticket.Status = "Cancelled";
+            ticket.LastUpdated = now;
+
+            _context.TicketStatusHistories.Add(new TicketStatusHistory
+            {
+                TicketID = ticket.TicketID,
+                ChangedBy = userId,
+                ChangedByUser = requester,
+                OldStatus = oldStatus,
+                NewStatus = "Cancelled",
+                DateChanged = now
+            });
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Ticket #{ticket.TicketID} was cancelled.";
+            return RedirectToAction(nameof(TicketDetails), new { id });
         }
 
         public async Task<IActionResult> TicketDetails(int id)
@@ -150,11 +248,18 @@ namespace TickIT.Controllers
                 return RedirectToAction(nameof(TicketDetails), new { id });
             }
 
-            ViewBag.Categories = await _context.TicketCategories
+            var categories = await _context.TicketCategories
                 .AsNoTracking()
                 .Where(c => c.IsActive || c.CategoryID == ticket.CategoryID)
                 .OrderBy(c => c.CategoryName)
                 .ToListAsync();
+
+            ViewBag.Categories = new SelectList(
+                categories,
+                "CategoryID",
+                "CategoryName",
+                ticket.CategoryID
+            );
 
             return View("~/Views/Employee/EditTicket.cshtml", ticket);
         }

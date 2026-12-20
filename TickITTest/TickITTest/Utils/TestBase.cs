@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using MySqlConnector;
 using System;
@@ -22,17 +21,12 @@ namespace TickITTest.Utils
 
         protected readonly DatabaseHelper Db = new();
 
-        [OneTimeSetUp]
-        public async Task TestFixtureSetupAsync()
+        public override BrowserNewContextOptions ContextOptions()
         {
-            await PlaywrightConfig.StartApplicationAsync();
-            await Db.EnsureTestAccountsAsync();
-        }
-
-        [OneTimeTearDown]
-        public void TestFixtureTeardown()
-        {
-            PlaywrightConfig.StopApplication();
+            return new BrowserNewContextOptions
+            {
+                IgnoreHTTPSErrors = true
+            };
         }
 
         protected async Task LoginAsync(string email, string password)
@@ -44,9 +38,7 @@ namespace TickITTest.Utils
             await Page.Locator("input[name='Email']").FillAsync(email);
             await Page.Locator("input[name='Password']").FillAsync(password);
 
-            await Page.Locator("button[type='submit']").ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("button[type='submit']").ClickAndWaitForPageAsync();
         }
 
         protected async Task LoginAsAdminAsync()

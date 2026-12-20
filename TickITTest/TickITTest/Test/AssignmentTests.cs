@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Playwright;
+﻿using Microsoft.Playwright;
 using MySqlConnector;
 using NUnit.Framework;
 using TickITTest.Utils;
@@ -13,9 +12,6 @@ namespace TickITTest.Test
     [NonParallelizable]
     public class AssignmentTests : TestBase
     {
-        private const string TechnicianEmail = "technician@test.com";
-        private const string TechnicianPassword = "Tech123!";
-
         private readonly List<int> ticketIds = new();
         private int secondTechId;
         private string secondTechEmail = "";
@@ -132,8 +128,7 @@ namespace TickITTest.Test
             await Page.Locator("#assignTechnicianSelect")
                 .SelectOptionAsync(technicianId.ToString());
 
-            await Page.Locator("#assignTechnicianButton").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("#assignTechnicianButton").ClickAndWaitForPageAsync();
         }
 
         [TearDown]
@@ -228,8 +223,7 @@ namespace TickITTest.Test
             await Page.Locator("#assignTechnicianSelect")
                 .SelectOptionAsync(existingTechId.ToString());
 
-            await Page.Locator("#assignTechnicianButton").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Page.Locator("#assignTechnicianButton").ClickAndWaitForPageAsync();
 
             var assigned = await GetValueAsync(
                 "SELECT AssignedTechnicianID FROM supporttickets WHERE TicketID=@id",
@@ -253,8 +247,7 @@ namespace TickITTest.Test
                 await techPage.GotoAsync($"{BaseUrl}/Account/Login");
                 await techPage.Locator("input[name='Email']").FillAsync(TechnicianEmail);
                 await techPage.Locator("input[name='Password']").FillAsync(TechnicianPassword);
-                await techPage.Locator("button[type='submit']").ClickAsync();
-                await techPage.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                await techPage.Locator("button[type='submit']").ClickAndWaitForPageAsync();
 
                 Assert.That(techPage.Url, Does.Contain("/Technician"));
 
@@ -297,7 +290,7 @@ namespace TickITTest.Test
                 Convert.ToInt32(reassigned),
                 Is.EqualTo(secondTechId));
 
-            foreach (string status in new[] { "Resolved", "Closed" })
+            foreach (string status in new[] { "Resolved", "Closed", "Cancelled" })
             {
                 int finishedTicketId = await CreateTicketAsync(status);
 

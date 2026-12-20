@@ -6,15 +6,14 @@
     ViewData["Subtitle"] = "Review the information and progress of your support ticket.";
     ViewData["Active"] = "MyTickets";
 
-    var statusClass = Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase)
-        ? "progress"
-        : Model.Status.ToLowerInvariant();
+    var statusClass = Model.Status.Trim().ToLowerInvariant().Replace(" ", "-");
 
     var steps = new[] { "Open", "In Progress", "Resolved", "Closed" };
     var currentStep = Array.FindIndex(steps, s => s.Equals(Model.Status, StringComparison.OrdinalIgnoreCase));
 
     var canEdit = Model.Status.Equals("Open", StringComparison.OrdinalIgnoreCase)
                   && Model.AssignedTechnicianID == null;
+    var canCancel = Model.Status.Equals("Open", StringComparison.OrdinalIgnoreCase);
 
     var isFinished = Model.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase)
                      || Model.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase);
@@ -53,6 +52,21 @@
                     <i class="bi bi-pencil-square"></i>
                     Edit Ticket
                 </a>
+            }
+
+            @if (canCancel)
+            {
+                <form asp-controller="Employee"
+                      asp-action="CancelTicket"
+                      asp-route-id="@Model.TicketID"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this ticket?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cancel-ticket-button">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel Ticket
+                    </button>
+                </form>
             }
         </div>
     </div>
@@ -195,7 +209,7 @@
                         <div class="update-meta">
                             <strong>@update.UpdateType</strong>
                             <span>@update.User.FirstName @update.User.LastName</span>
-                            <span>@update.DateUpdated.ToString("MMM d, yyyy h:mm tt")</span>
+                            <span>@update.DateUpdated.ToString("MMM dd, yyyy h:mm tt")</span>
                         </div>
                         @if (!string.IsNullOrWhiteSpace(update.Content))
                         {
