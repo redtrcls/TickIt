@@ -29,19 +29,6 @@ namespace TickITTest.Utils
             };
         }
 
-        [OneTimeSetUp]
-        public async Task TestFixtureSetupAsync()
-        {
-            await PlaywrightConfig.StartApplicationAsync();
-            await Db.EnsureTestAccountsAsync();
-        }
-
-        [OneTimeTearDown]
-        public void TestFixtureTeardown()
-        {
-            PlaywrightConfig.StopApplication();
-        }
-
         protected async Task LoginAsync(string email, string password)
         {
             await Page.Context.ClearCookiesAsync();

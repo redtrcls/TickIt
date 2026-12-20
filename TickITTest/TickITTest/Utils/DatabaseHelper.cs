@@ -1,8 +1,6 @@
 ﻿using MySqlConnector;
 using Microsoft.AspNetCore.Identity;
 using System;
-using System.IO;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace TickITTest.Utils
@@ -15,7 +13,7 @@ namespace TickITTest.Utils
         {
             if (string.IsNullOrWhiteSpace(_connectionString))
                 throw new InvalidOperationException(
-                    "TICKIT_TEST_DB_CONNECTION is not configured and TickIT/appsettings.json could not be used.");
+                    "Set TICKIT_TEST_DB_CONNECTION to an isolated MySQL test database before running the UI tests.");
 
             var connection = new MySqlConnection(_connectionString);
             await connection.OpenAsync();
@@ -40,6 +38,14 @@ namespace TickITTest.Utils
                     "INSERT INTO Technicians (UserID, Specialization, Availability) VALUES (@userId, 'Technical Support', 'Available')",
                     P("@userId", technicianId));
             }
+            else
+            {
+                // Previous interrupted runs may leave the shared fixture technician
+                // unavailable, which makes assignment tests depend on run history.
+                await ExecuteAsync(
+                    "UPDATE Technicians SET Availability='Available' WHERE UserID=@userId",
+                    P("@userId", technicianId));
+            }
         }
 
         private async Task<int> EnsureUserAsync(
@@ -57,16 +63,14 @@ namespace TickITTest.Utils
 
             if (existing is not null)
             {
-                // Reset our own @test.com accounts so leftover data cannot break logins.
-                if (email.EndsWith("@test.com"))
-                {
-                    await ExecuteAsync(
-                        "UPDATE Users SET PasswordHash=@passwordHash, Role=@role, AccountStatus=@status WHERE Email=@email",
-                        P("@passwordHash", passwordHasher.HashPassword(new object(), password)),
-                        P("@role", role),
-                        P("@status", accountStatus),
-                        P("@email", email));
-                }
+                // These identities belong to the isolated test database. Reset every
+                // fixture account so stale credentials or roles cannot break logins.
+                await ExecuteAsync(
+                    "UPDATE Users SET PasswordHash=@passwordHash, Role=@role, AccountStatus=@status WHERE Email=@email",
+                    P("@passwordHash", passwordHasher.HashPassword(new object(), password)),
+                    P("@role", role),
+                    P("@status", accountStatus),
+                    P("@email", email));
 
                 return Convert.ToInt32(existing);
             }
@@ -113,24 +117,8 @@ namespace TickITTest.Utils
             var environmentConnection = Environment.GetEnvironmentVariable("TICKIT_TEST_DB_CONNECTION");
             if (!string.IsNullOrWhiteSpace(environmentConnection))
                 return environmentConnection;
-
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory is not null)
-            {
-                var settingsPath = Path.Combine(directory.FullName, "TickIT", "appsettings.json");
-                if (File.Exists(settingsPath))
-                {
-                    using var document = JsonDocument.Parse(File.ReadAllText(settingsPath));
-                    if (document.RootElement.TryGetProperty("ConnectionStrings", out var connectionStrings) &&
-                        connectionStrings.TryGetProperty("DefaultConnection", out var defaultConnection))
-                    {
-                        return defaultConnection.GetString() ?? "";
-                    }
-                }
-
-                directory = directory.Parent;
-            }
-
+            // Never fall back to the application's default connection string: tests
+            // create and delete data and must use an explicitly configured test DB.
             return "";
         }
 
