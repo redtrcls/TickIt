@@ -1,6 +1,4 @@
-﻿@model IReadOnlyList<SupportTicket>
-
-@{
+﻿@{
     var tickets = Model ?? Array.Empty<SupportTicket>();
     Layout = "~/Views/Employee/EmployeeLayout.cshtml";
     ViewData["Title"] = "Dashboard";
@@ -14,7 +12,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Total Tickets</p>
-            <h3>@tickets.Count</h3>
+            <h3>—</h3>
             <small>All tickets you have submitted</small>
         </div>
         <div class="stat-icon purple-icon">
@@ -25,7 +23,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>Open</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("Open", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>—</h3>
             <small>Waiting to be handled</small>
         </div>
         <div class="stat-icon violet-icon">
@@ -36,7 +34,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <p>In Progress</p>
-            <h3>@tickets.Count(ticket => ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))</h3>
+            <h3>—</h3>
             <small>Currently being handled</small>
         </div>
         <div class="stat-icon amber-icon">

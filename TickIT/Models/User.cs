@@ -7,17 +7,12 @@ namespace TickIT.Models
         [Key]
         public int UserID { get; set; }
 
-        [Required]
         public string FirstName { get; set; } = "";
-
-        [Required]
         public string LastName { get; set; } = "";
 
         [Required]
         [EmailAddress]
         public string Email { get; set; } = "";
-
-        [Required]
         public string PasswordHash { get; set; } = "";
 
         public string ContactNumber { get; set; } = "";
@@ -26,9 +21,10 @@ namespace TickIT.Models
 
         public string Role { get; set; } = "user";
 
+        public string Role { get; set; } = "";
         public string AccountStatus { get; set; } = "active";
 
-        // Technician relationship
+        // Technician relationship (1 : 0..1)
         public Technician? Technician { get; set; }
 
         // Ticket relationships

@@ -6,19 +6,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using TickIT.Data;
-using TickIT.Models;
 
 namespace TickIT.Controllers
 {
     public class AccountController : Controller
     {
         private readonly TickITDbContext _context;
-        private readonly PasswordHasher<User> _passwordHasher;
 
         public AccountController(TickITDbContext context)
         {
             _context = context;
-            _passwordHasher = new PasswordHasher<User>();
         }
 
         [HttpGet]

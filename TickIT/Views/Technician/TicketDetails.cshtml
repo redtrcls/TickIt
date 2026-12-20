@@ -1,6 +1,4 @@
-﻿@model SupportTicket
-
-@{
+﻿@{
     Layout = null;
     ViewData["Title"] = "Ticket Details";
 
@@ -82,28 +80,28 @@
 
                 <div class="ticket-heading">
                     <div>
-                        <span class="ticket-id">Ticket ID: #@Model.TicketID</span>
-                        <h2>@Model.Subject</h2>
-                        <p>Submitted on @Model.DateSubmitted.ToString("MMM d, yyyy h:mm tt")</p>
+                        <span class="ticket-id">Ticket ID: —</span>
+                        <h2>Ticket Subject</h2>
+                        <p>Submitted on —</p>
                     </div>
 
-                    <span class="status-badge">Status: @Model.Status</span>
+                    <span class="status-badge">Status: —</span>
                 </div>
 
                 <div class="ticket-meta">
                     <div class="meta-item">
                         <span>PRIORITY</span>
-                        <strong>@Model.Priority</strong>
+                        <strong>—</strong>
                     </div>
 
                     <div class="meta-item">
                         <span>CATEGORY</span>
-                        <strong>@Model.Category.CategoryName</strong>
+                        <strong>—</strong>
                     </div>
 
                     <div class="meta-item">
                         <span>LAST UPDATED</span>
-                        <strong>@(Model.LastUpdated?.ToString("MMM d, yyyy h:mm tt") ?? "Not updated yet")</strong>
+                        <strong>—</strong>
                     </div>
                 </div>
 
